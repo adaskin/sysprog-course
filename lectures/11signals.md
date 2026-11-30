@@ -380,15 +380,26 @@ while (!flag)      // ❌ race: the signal may arrive HERE,
     pause();       //    then pause() sleeps forever
 ```
 
+```
+main:      test flag────┐           pause().............sleeping forever
+                        │
+signal:                 └──▶ handler sets flag=1, returns
+```
+---
+
 ```c
 sigprocmask(SIG_BLOCK, &mask, &prev);   // block SIGCHLD first
 ...                                     // fork(), etc.
 while (!pid)
     sigsuspend(&prev);  // ✅ atomically: unblock + sleep, then re-block
 ```
-
-- 📂 [`wait_sigsuspend.c`](11-signals/wait_sigsuspend.c), [`pause_sig.c`](11-signals/pause_sig.c)
-- Same idea as `pthread_cond_wait()` (lecture 8): *unlock + sleep* must be one atomic step.
+`sigsuspend(&prev)` is a single system call that does three things atomically:
+- Set the mask to prev (i.e. unblock whatever prev had unblocked — here SIGCHLD),
+- Sleep until a signal that is not blocked arrives,
+- On return, restore the previous mask (re-block SIGCHLD).   
+  
+Same idea as `pthread_cond_wait()` (lecture 8): *unlock + sleep* must be one atomic step.  
+> 📂 [`wait_sigsuspend.c`](11-signals/wait_sigsuspend.c), [`pause_sig.c`](11-signals/pause_sig.c)
 
 ---
 
@@ -607,9 +618,11 @@ pthread_create(&st, NULL, signal_thread, NULL);   // 2. all threads inherit the 
 ...
 void *signal_thread(void *arg) {
     int sig;
-    sigwait(&set, &sig);       // 3. sleep until SIGINT/SIGTERM is pending
+    sigwait(&set, &sig);       // 3. sleep until SIGINT/SIGTERM is pending 
+    // ⚠️ only ONE signal is consumed, you need a loop
+
     printf("got %d\n", sig);   // 🎉 normal thread code: printf, mutex... all OK
-    running = 0;               // tell the workers to stop
+    running = 0;               // tell the workers to stop (should be atomic)
     return NULL;
 }
 ```
@@ -694,6 +707,8 @@ int main() {
 4. ⏱️ Relying on signal delivery timing
 5. 🔢 Counting signals (standard signals do not queue)
 6. 🔌 Forgetting `SIGPIPE` in servers (one closed client kills the whole server)
+
+---
 
 ### 🧩 `EINTR` With Sockets and Pipes
 
@@ -842,7 +857,80 @@ A server waits in `poll`/`epoll_wait` (10b). How should Ctrl-C reach that loop?
 
 ---
 
-### 🔁 Self-Pipe Trick (portable)
+`poll()`: Are any of these file descriptors ready for I/O right now?
+
+```C
+#include <poll.h>
+
+struct pollfd {
+    int   fd;         /* file descriptor */
+    short events;     /* requested events (input) */
+    short revents;    /* returned events (output) */
+};   
+```
+```
+POLLIN	Data available to read
+POLLOUT	Can write without blocking
+```
+
+---
+
+The main idea: combine signals into poll-fds
+
+```C
+#include <poll.h>
+#include <unistd.h>
+#include <stdio.h>
+
+int main(void) {
+    struct pollfd fds[2];
+
+    // stdin: wait for data
+    fds[0].fd      = STDIN_FILENO;
+    fds[0].events  = POLLIN;
+    fds[0].revents = 0;
+
+    // pipe read-end: todo: signal wake-up (self-pipe trick)
+    int selfpipe[2];
+    pipe(pipefd);
+    fds[1].fd      = selfpipe[0];
+    fds[1].events  = POLLIN;
+    fds[1].revents = 0;
+```
+---
+
+```C
+    for (;;) {
+        int n = poll(fds, 2, -1);  // -1 = block forever
+        if (n < 0) { perror("poll"); break; }
+
+        if (fds[0].revents & POLLIN) {
+            char line[256];
+            if (read(STDIN_FILENO, line, sizeof line) <= 0) break;
+        }
+
+        if (fds[1].revents & POLLIN) {
+            /* TODO: no-one writes to the pipe,
+            so this branch never executes.*/
+            
+            char buf;
+            read(selfpipe[0], &buf, 1);
+            printf("woke up from signal\n");
+        }
+
+    }
+    return 0;
+}   
+```
+---
+
+`poll()` returns `EINTR` when interrupted by a signal, but that's unreliable
+- you lose the timeout, and the signal may arrive between the check and the next poll. 
+
+---
+
+
+### 🔁 Robust pattern: Self-Pipe Trick (portable)
 
 ```c
 // self_pipe.c
@@ -863,10 +951,23 @@ if (fds[1].revents & POLLIN) { /* a signal arrived: shut down cleanly */ }
 
 ---
 
+
 ### 📬 `signalfd` + `epoll` (Linux)
+`epoll()`: similar to `poll()` but the kernel tracks readiness for you, so you never re-scan the full list
+
+In Linux, you can use signalfd with epoll.
 
 ```c
 // signalfd_epoll.c: echo server that stops cleanly on Ctrl-C
+#include <signalfd.h>
+int signalfd(int fd, const sigset_t *mask, int flags);
+//          ^^^^
+//          -1 = create new fd
+//          >0 = update an existing signalfd's mask
+```
+---
+
+```C
 sigprocmask(SIG_BLOCK, &mask, NULL);        // 1. block SIGINT/SIGTERM
 int sfd = signalfd(-1, &mask, 0);           // 2. pending signals become readable
 epoll_ctl(ep, EPOLL_CTL_ADD, sfd, &ev);     // 3. watch it like a socket
@@ -932,29 +1033,70 @@ loop {
 ---
 
 ## 🚀 Advanced: Real-Time Signals
+Standard signals (1–31) are "best-effort": 
+- duplicates merge, 
+- delivery order is unspecified, 
+- and you can't attach data. 
+
+Real-time signals fix all three. E.g. Send SIGUSR1 5× while blocked	
+- in standard signals 1 delivered (rest merged)	
+- in real time; 5 delivered (FIFO)
+```
+kill(pid, SIGUSR1) × 5 while blocked   → ONE pending bit → 1 delivery
+sigqueue(pid, SIGRTMIN, v) × 5 while blocked → 5 pending entries → 5 deliveries, in order
+```
+
+---
 
 ### SIGRTMIN to SIGRTMAX Features
 - 📚 **Queueable**: 3 sends = 3 deliveries (standard signals merge)
 - 📦 **Payload Data**: one `int` or pointer (`union sigval`)
 - 🔢 **Priority Levels**: lower-numbered real-time signals are delivered first
 
+
+---
+
+**Sending: `sigqueue` is the `kill` that carries data**
 ```c
 union sigval value;
-value.sival_int = 42;
+value.sival_int = 42;       // or value.sival_ptr = ...;
 sigqueue(pid, SIGRTMIN+5, value);  // 📨 Send with data
 ```
 
+---
+
+**Receiving — needs `SA_SIGINFO`, which gives you the three-argument handler**
 ```c
 // receiver (rt_sigqueue.c): SA_SIGINFO handler reads the payload
 void rt_handler(int sig, siginfo_t *info, void *ctx) {
-    got_value = info->si_value.sival_int;      // 42
+    got_value = info->si_value.sival_int;          // 42
+    int sender = info->si_pid;                     // who sent it
 }
-sa.sa_sigaction = rt_handler;
-sa.sa_flags = SA_SIGINFO;
+sa.sa_sigaction = rt_handler;                      // note the field name
+sa.sa_flags = SA_SIGINFO;                          // ⚠️ required
 sigaction(SIGRTMIN + 5, &sa, NULL);
 ```
 
 📌 Still tiny data: for real messages use pipes, sockets or message queues (lecture 9).
+
+---
+```C
+/* Each client gets its own real-time signal number */
+int client_signal(int client_id) {
+    return SIGRTMIN + client_id;   // client 0 → SIGRTMIN, client 1 → SIGRTMIN+1, ...
+}
+
+/* When client 5 does something urgent: */
+sigqueue(server_pid, client_signal(5), (union sigval){.sival_int = 0xdead});
+
+/* Server handler: */
+void rt_handler(int sig, siginfo_t *info, void *uc) {
+    int client = sig - SIGRTMIN;   // which client
+    int data   = info->si_value.sival_int;
+    handle_event(client, data);
+}   
+```
+> This replaces a pipe + poll + message protocol with a single sigqueue call — at the cost of being limited to 32 concurrent "channels" on Linux.
 
 ---
 
