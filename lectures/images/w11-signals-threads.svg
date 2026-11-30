@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 440" width="1000" height="440" role="img">
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="440" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="420" rx="10" fill="#1c2330"/>
+<text x="500.0" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">Signals and threads</text>
+<text x="500.0" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">handlers are per PROCESS, masks are per THREAD</text>
+<rect x="40" y="90" width="920" height="300" rx="10" fill="none" stroke="#8b949e" stroke-width="2" stroke-dasharray="8,6"/>
+<text x="70" y="110" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#9aa4b2" text-anchor="start" dominant-baseline="central">process</text>
+<rect x="70" y="130" width="300" height="90" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="220.0" y="156.1" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📋 One handler table</text>
+<text x="220.0" y="175.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">SIGINT → handler / SIG_IGN / SIG_DFL</text>
+<text x="220.0" y="193.9" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">shared by all threads</text>
+<rect x="430" y="130" width="150" height="90" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="505.0" y="165.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🧵 worker 1</text>
+<text x="505.0" y="184.45000000000002" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">mask: {INT, TERM}</text>
+<rect x="610" y="130" width="150" height="90" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="685.0" y="165.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🧵 worker 2</text>
+<text x="685.0" y="184.45000000000002" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">mask: {INT, TERM}</text>
+<rect x="790" y="130" width="150" height="90" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="865.0" y="165.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🧵 worker 3</text>
+<text x="865.0" y="184.45000000000002" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">mask: {INT, TERM}</text>
+<rect x="430" y="280" width="330" height="80" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="595.0" y="310.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📡 signal thread: sigwait()</text>
+<text x="595.0" y="329.45" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">mask: {INT, TERM} too, but it waits for them</text>
+<rect x="70" y="280" width="300" height="80" rx="6" fill="#2a1d3f" stroke="#bc8cff" stroke-width="2"/>
+<text x="220.0" y="301.1" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">⚡ kill(pid, SIGINT)</text>
+<text x="220.0" y="320.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">goes to the PROCESS: any thread</text>
+<text x="220.0" y="338.90000000000003" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">that does not block it</text>
+<line x1="370" y1="320" x2="428" y2="320" stroke="#bc8cff" stroke-width="2" marker-end="url(#mp)"/>
+<line x1="595" y1="280" x2="505" y2="222" stroke="#3fb950" stroke-width="2" stroke-dasharray="6,5" marker-end="url(#mg)"/>
+<text x="540" y="245" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">stop</text>
+<line x1="595" y1="280" x2="685" y2="222" stroke="#3fb950" stroke-width="2" stroke-dasharray="6,5" marker-end="url(#mg)"/>
+<line x1="595" y1="280" x2="865" y2="222" stroke="#3fb950" stroke-width="2" stroke-dasharray="6,5" marker-end="url(#mg)"/>
+<text x="855" y="320" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">block in main()</text>
+<text x="855" y="340" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">BEFORE pthread_create</text>
+<text x="500" y="412" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">pthread_kill(tid, sig) targets one thread, but the ACTION (e.g. terminate) still applies to the whole process.</text>
+</svg>

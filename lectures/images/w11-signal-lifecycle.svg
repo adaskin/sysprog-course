@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" role="img">
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="470" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="450" rx="10" fill="#1c2330"/>
+<text x="500.0" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">The life of a signal</text>
+<text x="500.0" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">generated → pending → (blocked?) → delivered → default / ignore / handler</text>
+<rect x="40" y="95" width="230" height="80" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="155.0" y="125.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">⌨️ Terminal</text>
+<text x="155.0" y="144.45" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">Ctrl-C SIGINT, Ctrl-Z SIGTSTP</text>
+<rect x="40" y="195" width="230" height="80" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="155.0" y="225.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🧠 Kernel / hardware</text>
+<text x="155.0" y="244.45000000000002" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">SIGSEGV SIGPIPE SIGCHLD</text>
+<rect x="40" y="295" width="230" height="80" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="155.0" y="325.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📨 Another process</text>
+<text x="155.0" y="344.45" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">kill(), sigqueue(), raise()</text>
+<rect x="330" y="195" width="180" height="80" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="420.0" y="225.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📌 Pending</text>
+<text x="420.0" y="244.45000000000002" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">one bit per signal</text>
+<line x1="270" y1="135" x2="328" y2="235" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<line x1="270" y1="235" x2="328" y2="235" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<line x1="270" y1="335" x2="328" y2="235" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<rect x="570" y="195" width="150" height="80" rx="6" fill="#2a1d3f" stroke="#bc8cff" stroke-width="2"/>
+<text x="645.0" y="225.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🚧 Blocked?</text>
+<text x="645.0" y="244.45000000000002" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">in the mask</text>
+<line x1="510" y1="235" x2="568" y2="235" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<text x="645" y="310" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">yes: stays pending</text>
+<text x="645" y="330" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">until unblocked</text>
+<path d="M600,275 C600,330 470,330 440,280" fill="none" stroke="#bc8cff" stroke-width="2" stroke-dasharray="6,5" marker-end="url(#mp)"/>
+<line x1="720" y1="235" x2="778" y2="235" stroke="#3fb950" stroke-width="2" marker-end="url(#mg)"/>
+<text x="749" y="220" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">no</text>
+<rect x="780" y="95" width="180" height="70" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="870.0" y="120.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">💀 SIG_DFL</text>
+<text x="870.0" y="139.45" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">terminate / core / stop</text>
+<rect x="780" y="200" width="180" height="70" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="870.0" y="225.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🙈 SIG_IGN</text>
+<text x="870.0" y="244.45000000000002" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">discarded</text>
+<rect x="780" y="305" width="180" height="70" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="870.0" y="330.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🎯 Handler</text>
+<text x="870.0" y="349.45" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">runs, then returns</text>
+<line x1="760" y1="235" x2="778" y2="130" stroke="#3fb950" stroke-width="2" marker-end="url(#mg)"/>
+<line x1="760" y1="235" x2="778" y2="340" stroke="#3fb950" stroke-width="2" marker-end="url(#mg)"/>
+<text x="500" y="420" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">⚠️ Standard signals do not queue: 3 × SIGCHLD while pending = 1 delivery.   SIGKILL / SIGSTOP: cannot be blocked, ignored or caught.</text>
+</svg>
