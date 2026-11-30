@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" role="img">
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="470" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="450" rx="10" fill="#1c2330"/>
+<text x="500.0" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">Bringing signals into an event loop</text>
+<text x="500.0" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">three safe ways for a server (pipes, sockets, epoll) to react to Ctrl-C</text>
+<rect x="40" y="135" width="140" height="70" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="110.0" y="170.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🚩 Flag</text>
+<rect x="220" y="135" width="170" height="70" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="305.0" y="160.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">⚡ SIGINT</text>
+<text x="305.0" y="179.45000000000002" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">handler</text>
+<rect x="430" y="135" width="200" height="70" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="530.0" y="170.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">sets flag = 1</text>
+<rect x="670" y="135" width="200" height="70" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="770.0" y="170.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">main loop checks flag</text>
+<line x1="390" y1="170" x2="428" y2="170" stroke="#3fb950" stroke-width="2" marker-end="url(#mg)"/>
+<line x1="630" y1="170" x2="668" y2="170" stroke="#3fb950" stroke-width="2" marker-end="url(#mg)"/>
+<text x="935" y="170" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central"></text>
+<text x="880" y="215" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" fill="#9aa4b2" text-anchor="end">portable, simplest</text>
+<rect x="40" y="235" width="140" height="70" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="110.0" y="270.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🔁 Self-pipe</text>
+<rect x="220" y="235" width="170" height="70" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="305.0" y="260.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">⚡ SIGINT</text>
+<text x="305.0" y="279.45" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">handler</text>
+<rect x="430" y="235" width="200" height="70" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="530.0" y="270.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">write(pipe, 1 byte)</text>
+<rect x="670" y="235" width="200" height="70" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="770.0" y="270.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">poll/epoll sees the pipe</text>
+<line x1="390" y1="270" x2="428" y2="270" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<line x1="630" y1="270" x2="668" y2="270" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<text x="935" y="270" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central"></text>
+<text x="880" y="315" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" fill="#9aa4b2" text-anchor="end">portable, wakes poll()</text>
+<rect x="40" y="335" width="140" height="70" rx="6" fill="#2a1d3f" stroke="#bc8cff" stroke-width="2"/>
+<text x="110.0" y="370.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📬 signalfd</text>
+<rect x="220" y="335" width="170" height="70" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="305.0" y="360.55" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">⚡ SIGINT</text>
+<text x="305.0" y="379.45" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">(no handler)</text>
+<rect x="430" y="335" width="200" height="70" rx="6" fill="#2a1d3f" stroke="#bc8cff" stroke-width="2"/>
+<text x="530.0" y="370.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">signal blocked → fd</text>
+<rect x="670" y="335" width="200" height="70" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="770.0" y="370.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">epoll reads siginfo</text>
+<line x1="390" y1="370" x2="428" y2="370" stroke="#bc8cff" stroke-width="2" marker-end="url(#mp)"/>
+<line x1="630" y1="370" x2="668" y2="370" stroke="#bc8cff" stroke-width="2" marker-end="url(#mp)"/>
+<text x="935" y="370" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central"></text>
+<text x="880" y="415" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" fill="#9aa4b2" text-anchor="end">Linux only, cleanest</text>
+<text x="500" y="440" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">🦀 Rust: signal-hook::flag (flag), signal-hook::iterator (self-pipe), tokio::signal (self-pipe in the async loop)</text>
+</svg>

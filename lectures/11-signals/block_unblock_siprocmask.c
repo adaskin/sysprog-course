@@ -15,15 +15,15 @@ int main(void){
     sigemptyset(&set);
     sigaddset(&set, SIGINT);
     sigprocmask(SIG_BLOCK, &set, &oset);
-    printf("Old set was %8.8ld.\n", oset);
+    printf("Old set: SIGINT blocked? %d\n", sigismember(&oset, SIGINT));
 
     sigpending(&pset);
-    printf("Pending set is %8.8ld.\n", pset);
+    printf("Pending: SIGINT pending? %d\n", sigismember(&pset, SIGINT));
 
     kill(getpid(), SIGINT);
 
     sigpending(&pset);
-    printf("Pending set is %8.8ld.\n", pset);
+    printf("Pending: SIGINT pending? %d\n", sigismember(&pset, SIGINT));
 
     sigprocmask(SIG_UNBLOCK, &set, &oset);
 

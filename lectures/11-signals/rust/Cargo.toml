@@ -1,0 +1,11 @@
+[package]
+name = "signals-demo"
+version = "0.1.0"
+edition = "2021"
+
+# Rust's standard library has no signal API: these crates wrap
+# sigaction / kill / sigprocmask / the self-pipe trick for us.
+[dependencies]
+signal-hook = "0.3"
+nix = { version = "0.29", features = ["signal", "process"] }
+tokio = { version = "1", features = ["full"] }
