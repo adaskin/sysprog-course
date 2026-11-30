@@ -754,6 +754,11 @@ simple ────────────────────────�
 
 📌 Signals are at the low end - great for notifications, bad for data!
 
+> note socketpair() in AF_UNIX
+```C
+int sv[2];
+socketpair(AF_UNIX, SOCK_STREAM, 0, sv);
+```
 ---
 
 ## 📡 Better IPC Alternatives
@@ -768,6 +773,7 @@ flowchart LR
     G[Shared State] --> H[Shared Memory]
     G --> I[Memory-Mapped Files]
 ```
+
 
 ---
 
