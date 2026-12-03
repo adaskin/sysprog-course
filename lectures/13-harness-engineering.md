@@ -21,20 +21,23 @@ class: invert
 
 # 🗺️ Today's Plan
 
-| | Question |
-|---|----------|
-| 1️⃣ | 🤖 What is an **agent**? How is it different from a chat? |
-| 2️⃣ | 🎯 How and **why** are agents used? What is **harness engineering**? |
-| 3️⃣ | 🏠 **Where** can an agent run? Your laptop, a sandbox, a container, a VM? |
-| 4️⃣ | 📏 How do we **measure** agents? Success, speed, tokens, cost |
-| 5️⃣ | 🐝 **Agent swarms**: many agents at once |
-| 6️⃣ | 🛠️ How do agents use **tools** and **talk** to the LLM and to each other? |
-| 7️⃣ | 🔌 **MCP**: the Model Context Protocol and MCP servers |
-| 8️⃣ | 🧰 **Known tools** in 2026 |
-| 9️⃣ | 🏗️ **Build one**, with plugins |
+- 1️⃣ 🤖 What is an **agent**? How is it different from a chat?
+- 2️⃣ 🎯 How and **why** are agents used? What is **harness engineering**?
+- 3️⃣ 🏠 **Where** can an agent run? A sandbox, a container, a VM?
+- 4️⃣ 📏 How do we **measure** agents? Success, speed, tokens, cost
+- 5️⃣ 🐝 **Agent swarms**: many agents at once
+- 6️⃣ 🛠️ **Tools**, and talking to the LLM and to other agents
+- 7️⃣ 🔌 **MCP**: the Model Context Protocol and MCP servers
+- 8️⃣ 🧰 **Known tools** in 2026
+- 9️⃣ 🏗️ **Build one**, with plugins
 
-This is a final-weeks topic: it puts the whole course together. No homework on it.
-🔐 **Security** of agents (prompt injection, sandbox escapes, secrets) is the topic of a later lecture; today we only build the walls.
+---
+
+# 📌 Before We Start
+
+- 🎓 This is a final-weeks topic: it puts the whole course together.
+- 📝 There is no homework on it.
+- 🔐 **Security** of agents (prompt injection, sandbox escapes, secrets) is the topic of a later lecture; today we only build the walls.
 
 ---
 
@@ -44,15 +47,10 @@ This is a final-weeks topic: it puts the whole course together. No homework on i
 
 # 🤔 Two Experiments
 
-**Experiment A:** open a chatbot in the browser and type
-
-```text
-My C program segfaults. Here is main.c. Fix it.
-```
-
+**Experiment A:** open a chatbot in the browser and type *"My C program segfaults. Here is main.c. Fix it."*
 You get **text**: an explanation and maybe a code block. You copy, paste, compile, try again. 🔁
 
-**Experiment B:** in a terminal, run a *coding agent* in the same folder and type the same sentence.
+**Experiment B:** run a *coding agent* in the same folder; type the same sentence.
 
 ```text
 ● Bash(gcc -g -Wall main.c -o main && ./main)   → Segmentation fault
@@ -73,7 +71,11 @@ A large language model (LLM) is a **function**: text in → text out.
 - 🚫 It does **not remember** anything between calls. Every call is new.
 - ✅ It can **write text that describes an action**: "please run `gcc -Wall main.c`".
 
-Every call is one HTTPS request ([lecture 10](10b-socket-programming.md) sockets!):
+---
+
+# 📨 Every Call Is One HTTPS Request
+
+([lecture 10](10b-socket-programming.md) sockets!)
 
 ```json
 POST /v1/messages
@@ -94,11 +96,15 @@ POST /v1/messages
 | | 💬 Chat | 🤖 Agent |
 |---|---|---|
 | model calls per task | **1** | **many** (a loop) |
-| output | text for a human | **actions**: run, read, edit, search |
-| who runs things | you (copy, paste, compile) | the **harness**, automatically |
-| knows the result? | no: you tell it | yes: it **sees** tool output and reacts |
+| output | text for a human | **actions**: run, edit, search |
+| who runs things | you (copy, paste, compile) | the **harness** |
+| knows the result? | no: you tell it | yes: it **sees** tool output |
 | typical duration | seconds | minutes to hours |
-| tokens | few | **~4× a chat** (Anthropic, 2025), more for big tasks |
+| tokens | few | **~4× a chat** (Anthropic, 2025) |
+
+---
+
+# 💬 Chat vs 🤖 Agent: Try It
 
 ```console
 $ python3 py/chat.py --base-url http://127.0.0.1:8765
@@ -110,13 +116,13 @@ $ python3 py/agent.py --base-url http://127.0.0.1:8765
 📊 6 model calls | tokens: 3706 in + 309 out | time: 2.59 s (model 2.47 s, tools 0.10 s)
 ```
 
-(`fake_llm_server.py` is a fake model on port 8765: it speaks the real API, so the real SDK talks to it.)
+`fake_llm_server.py` is a fake model on port 8765: it speaks the real API, so the real SDK talks to it. Everything in this lecture runs **offline and for free**.
 
 ---
 
 # 🔁 The Agent Loop
 
-![w:960](images/w13-agent-loop.svg)
+![w:860](images/w13-agent-loop.svg)
 
 > **An agent is a model running tools in a loop, inside an environment, until a goal is reached** (or a budget runs out).
 
@@ -133,7 +139,9 @@ it connects the horse to the cart and lets the driver steer and stop it.
 > "A harness is every piece of code, configuration, and execution logic that isn't the model itself."
 > (V. Trivedy, LangChain blog, March 2026)
 
-The harness:
+---
+
+# 🐴 What the Harness Does
 
 - 🔁 runs the **loop**: ask the model → do what it asks → show it the result → ask again
 - 🛠️ owns the **tools** (run a command, read/edit a file, search, fetch a web page)
@@ -144,13 +152,7 @@ The harness:
 
 # 🪜 Levels of Autonomy
 
-```mermaid
-flowchart LR
-    A["💬 Chat<br/>answers questions"] --> B["🧩 Assistant + tools<br/>one tool call, you approve"]
-    B --> C["🤖 Agent<br/>loops until done"]
-    C --> D["☁️ Background agent<br/>runs for hours in the cloud"]
-    D --> E["🐝 Swarm<br/>many agents in parallel"]
-```
+![w:960](images/w13-autonomy.svg)
 
 Every step to the right means **less human checking** and **more harness**: more tools, more limits, more isolation, more logging.
 
@@ -164,14 +166,22 @@ Every step to the right means **less human checking** and **more harness**: more
 
 | Area | The agent... | Tools it needs |
 |------|--------------|----------------|
-| 💻 **coding** | fixes bugs, writes tests, reviews pull requests | shell, compiler, git, file edit |
-| 🔎 **research** | searches many sources, writes a report | web search, web fetch, notes |
-| 📊 **data analysis** | loads files, runs Python, makes plots | code execution, files |
-| 🚨 **operations** | reads logs and metrics, restarts a service | logs, dashboards, deploy scripts |
-| 🧪 **testing / CI** | runs the test suite, explains failures | build system, test runner |
-| 🖱️ **computer use** | clicks through a GUI or a web page | screenshots, mouse, keyboard |
+| 💻 **coding** | fixes bugs, writes tests, reviews code | shell, compiler, git |
+| 🔎 **research** | reads many sources, writes a report | web search, notes |
+| 📊 **data** | loads files, runs Python, plots | code execution |
+| 🚨 **operations** | reads logs, restarts a service | logs, deploy scripts |
+| 🧪 **testing / CI** | runs tests, explains failures | build, test runner |
+| 🖱️ **computer use** | clicks through a GUI or web page | screen, mouse, keys |
 
-Why now? Models got good at **tool use** and at following long plans, context windows got big (up to ~1M tokens), and tokens got cheaper. The missing piece was the program **around** the model.
+---
+
+# ⏰ Why Now?
+
+- 🛠️ Models got good at **tool use** and at following long plans.
+- 📜 Context windows got big (up to ~1M tokens).
+- 💸 Tokens got cheaper.
+
+The missing piece was the program **around** the model.
 
 ---
 
@@ -185,7 +195,9 @@ The term became popular in **early 2026**. Before it came:
 - 2025: **context engineering**: choose what goes into the context window
 - 2026: **harness engineering**: build the whole program around the model
 
-Why engineers care:
+---
+
+# 🧰 Why Engineers Care
 
 - 📈 The **same model** can do much better or worse in a different harness. LangChain moved their coding agent from **top 30 to top 5** on the Terminal-Bench 2.0 benchmark by changing **only the harness**.
 - 💥 Real failures are harness failures: an agent deletes the wrong folder, runs a command it read on a web page, loops for hours and burns money, or waits forever for a test that never ends.
@@ -202,7 +214,11 @@ Birgitta Böckeler (Thoughtworks, *martinfowler.com*, April 2026) splits what a 
 |---|---|---|
 | When | **before** the agent acts | **after** the agent acts |
 | Goal | steer it, so it gets it right the first time | observe, so it can correct itself |
-| Examples | instruction files (`AGENTS.md`), coding rules, tool descriptions, skills | compiler errors, tests, linters, hooks, a review agent |
+| Examples | `AGENTS.md`, coding rules, tool descriptions, skills | compiler errors, tests, linters, hooks, a review agent |
+
+---
+
+# 📡 Two Kinds of Checks
 
 - ⚙️ **Computational** checks: deterministic, fast, cheap: `gcc -Wall`, `make test`, `valgrind`.
 - 🧠 **Inferential** checks: another model judges the result ("LLM as judge"): slower, costs money, not deterministic.
@@ -211,20 +227,27 @@ Birgitta Böckeler (Thoughtworks, *martinfowler.com*, April 2026) splits what a 
 
 ---
 
-# 🖥️ A System Programmer's View: the Harness Is an OS for the Model
+# 🖥️ The Harness Is an OS for the Model
 
 Andrej Karpathy's "LLM OS" analogy, extended with what we learned:
 
 | Operating system | Agent harness |
 |------------------|---------------|
 | 🧮 CPU executes instructions | 🧠 model "executes" the next step |
-| 🧾 RAM: small, fast, lost on power off | 📜 **context window**: limited tokens, lost after the session |
+| 🧾 RAM: small, fast, lost on power off | 📜 **context window**: limited, lost after the session |
 | 💾 disk: big, slow, persistent | 📂 files: `AGENTS.md`, memory files, transcripts |
 | ☎️ system call | 🛠️ **tool call** |
-| 🛡️ kernel checks permissions | ✋ harness checks policy, asks the user |
-| 👪 processes, `fork` | 👥 **sub-agents** with their own context |
+
+---
+
+# 🖥️ The Harness Is an OS for the Model (continued)
+
+| Operating system | Agent harness |
+|------------------|---------------|
+| 🛡️ kernel checks permissions | ✋ harness checks policy, asks you |
+| 👪 processes, `fork` | 👥 **sub-agents** (own context) |
 | 🔌 device drivers | 🔌 tool servers (MCP) |
-| 🧱 user/kernel mode, `rlimit`, namespaces | 🧱 sandbox, limits, permission modes |
+| 🧱 `rlimit`, namespaces | 🧱 sandbox, limits |
 
 The model is the **new** part. Almost everything around it is **old, well-understood system programming**.
 
@@ -253,16 +276,36 @@ The model itself almost always runs **somewhere else**, behind an HTTPS API. (Or
 
 ---
 
-# ⚖️ Options Compared
+# ⚖️ Options Compared: Isolation and Start-up
 
-| Option | Isolation | Start-up | Pros 👍 | Cons 👎 |
-|--------|-----------|----------|---------|---------|
-| 💻 child process + approvals | none | ~1 ms | fastest, sees your tools and logins | one wrong command = your machine; **approval fatigue** |
-| 🧱 OS sandbox (bubblewrap, Seatbelt, Landlock, seccomp) | kernel rules, **shared kernel** | ~1-5 ms | almost free, still local | rules are tricky; a kernel bug breaks it |
-| 📦 container (Docker, Podman) | namespaces + cgroups, **shared kernel** | ~0.1-1 s | reproducible image, resource limits | needs a daemon/image; not a security boundary on its own |
-| 🛡️ gVisor | a user-space kernel in between | ~0.1-1 s | far fewer host syscalls reachable | slower syscalls, not everything works |
-| 🔥 microVM (Firecracker, Kata) | **own kernel** (KVM) | ~0.1-0.2 s | strong isolation, still fast | needs virtualization, more setup |
-| ☁️ cloud VM / hosted sandbox | own machine | seconds-minutes | scales to many agents, nothing on your laptop | network round trips, cost, your code leaves your machine |
+| Option | Isolation | Start-up |
+|--------|-----------|----------|
+| 💻 child process | none | ~1 ms |
+| 🧱 OS sandbox | kernel rules, **shared kernel** | ~1-5 ms |
+| 📦 container | namespaces + cgroups, **shared kernel** | ~0.1-1 s |
+| 🛡️ gVisor | a user-space kernel in between | ~0.1-1 s |
+| 🔥 microVM | **own kernel** (KVM) | ~0.1-0.2 s |
+| ☁️ cloud VM | own machine | seconds-minutes |
+
+---
+
+# 👍👎 Pros and Cons: Staying Local
+
+| Option | Pros 👍 | Cons 👎 |
+|--------|---------|---------|
+| 💻 child process + approvals | fastest, sees your tools and logins | one wrong command = your machine; **approval fatigue** |
+| 🧱 OS sandbox (bubblewrap, Seatbelt, Landlock, seccomp) | almost free, still local | rules are tricky; a kernel bug breaks it |
+| 📦 container (Docker, Podman) | reproducible image, resource limits | needs a daemon/image; not a security boundary on its own |
+
+---
+
+# 👍👎 Pros and Cons: Stronger Walls
+
+| Option | Pros 👍 | Cons 👎 |
+|--------|---------|---------|
+| 🛡️ gVisor (`runsc`) | far fewer host syscalls reachable | slower syscalls, not everything works |
+| 🔥 microVM (Firecracker, Kata) | strong isolation, still fast | needs virtualization, more setup |
+| ☁️ cloud VM / hosted sandbox | scales to many agents, nothing on your laptop | network round trips, cost, your code leaves your machine |
 
 Firecracker (from AWS Lambda) boots a microVM in **as little as ~125 ms** with **< 5 MiB** memory overhead (AWS's published numbers). Hosted sandbox services such as E2B are built on it.
 
@@ -284,10 +327,15 @@ sandbox-exec (Seatbelt)             n/a
 docker run (container)            153.3          5
 ```
 
+🍎 On macOS you get the `sandbox-exec` line instead of `unshare`/`bwrap`.
+
+---
+
+# ⏱️ What the Numbers Mean
+
 - A namespace sandbox costs **~1-2 ms** more than a plain `fork+exec`. A container start costs **~150×** more.
 - An agent may run **hundreds** of tool calls per task. 150 ms × 300 calls = 45 s of pure waiting. 🐢
 - That is why many harnesses start **one** container per session and run every tool call inside it (`docker exec`), instead of one container per call.
-- 🍎 On macOS you get the `sandbox-exec` line instead of `unshare`/`bwrap`.
 
 ---
 
@@ -309,26 +357,31 @@ def sandbox_prefix(kind, ws):
 
 ```console
 $ python3 py/agent.py --base-url http://127.0.0.1:8765 --sandbox bwrap
-🧰 tools: read_file, write_file, bash | sandbox: bwrap
-...
       👀 cc -Wall -o mean mean.c | ./mean | PASS |  | [exit 0]
 ✅ Fixed: mean() skipped the first element (the loop started at 1). `make test` passes now.
 ```
 
-With `bwrap`, the whole system is **read-only** except the workspace, and there is **no network**. The agent does not even notice. ✨
+With `bwrap`: read-only system, writable workspace, **no network**. ✨
 
 ---
 
 # 🔬 Under the Hood: What Does a Sandbox Do?
 
-Let's open the box with C. [`run_tool.c`](13-harness/run_tool.c) runs **one** tool call the safe way, with everything from this course:
+[`run_tool.c`](13-harness/run_tool.c) runs **one** tool call the safe way, in C:
 
 | The tool... | Fix | System call(s) | Lecture |
 |-------------|-----|----------------|---------|
-| is a shell command from the model | parse to argv, **no shell** | `execvp` | [4-5](4-5processes-management.md) |
+| is a command from the model | argv, **no shell** | `execvp` | [4-5](4-5processes-management.md) |
 | waits for keyboard input | stdin = `/dev/null` | `open`, `dup2` | [4-5](4-5processes-management.md) |
 | never ends | deadline | `poll`, `CLOCK_MONOTONIC` | [10](10b-socket-programming.md) |
 | leaves children behind | **process group** | `setpgid`, `kill(-pgid)` | [11](11signals.md) |
+
+---
+
+# 🔬 Under the Hood (continued)
+
+| The tool... | Fix | System call(s) | Lecture |
+|-------------|-----|----------------|---------|
 | prints 50 MB | cap, truncate, kill | `read`, `kill` | [9](9vm-ipc.md) |
 | eats CPU / RAM / disk | resource limits | `setrlimit`, cgroups | new |
 | wanders out of the workspace | kernel-checked paths | `openat2(RESOLVE_BENEATH)` | 12 |
@@ -340,7 +393,7 @@ Let's open the box with C. [`run_tool.c`](13-harness/run_tool.c) runs **one** to
 
 # 🔬 Anatomy of One Tool Call
 
-![w:960](images/w13-tool-call.svg)
+![w:860](images/w13-tool-call.svg)
 
 The window between `fork` and `exec` is the **last moment the harness controls the child**. Everything we want to enforce goes there.
 
@@ -356,8 +409,7 @@ static void child_setup(char *const argv[], const limits_t *lim, int out_fd) {
     dup2(devnull, STDIN_FILENO);         // 3. never wait for a keyboard
     dup2(out_fd, STDOUT_FILENO);         // 4. stdout + stderr -> our pipe
     dup2(out_fd, STDERR_FILENO);
-    close(devnull);
-    close(out_fd);
+    close(devnull); close(out_fd);
     set_limit(RLIMIT_CPU, lim->cpu_sec); // 5. resource limits
     set_limit(RLIMIT_AS, lim->mem_bytes);
     signal(SIGINT, SIG_DFL);             // 6. undo the harness's handlers
@@ -366,7 +418,7 @@ static void child_setup(char *const argv[], const limits_t *lim, int out_fd) {
 }
 ```
 
-🐍 The Python harness does the same with `subprocess.Popen(..., stdin=DEVNULL, start_new_session=True, preexec_fn=child_limits)`. `preexec_fn` runs exactly here, between `fork` and `exec`.
+🐍 Python: `subprocess.Popen(..., start_new_session=True, preexec_fn=child_limits)`. `preexec_fn` runs exactly here.
 
 ---
 
@@ -399,15 +451,19 @@ sh -c "sleep 100 & echo started"
 - EOF comes only when **every** write end is closed ([lecture 9](9vm-ipc.md)).
 - `kill(pid, SIGKILL)` does not help: `pid` is `sh`, which is already dead.
 
-The fix: put the tool in its **own process group** and kill the **group**:
+> ⚠️ "The tool exited" and "the pipe hit EOF" are **two different events**. Watch both, and kill the whole group.
+
+---
+
+# 🔧 The Fix: Kill the Whole Process Group
+
+Put the tool in its **own process group** and kill the **group**:
 
 ```c
 setpgid(0, 0);          // child: I lead a new group, pgid = my pid
 setpgid(pid, pid);      // parent: same call, so there is no race
 kill(-pid, SIGKILL);    // negative pid = EVERY process in that group
 ```
-
-> ⚠️ "The tool exited" and "the pipe hit EOF" are **two different events**. Watch both, and kill the whole group.
 
 🛑 Side effect: Ctrl-C now reaches only the harness (the foreground group). The harness must catch `SIGINT` and kill the tool's group itself ([lecture 11](11signals.md)).
 
@@ -424,6 +480,10 @@ A timeout limits **wall-clock time**. It does not stop a tool from using all you
 | `RLIMIT_FSIZE` | `SIGXFSZ`, `write` fails `EFBIG` | filling the disk |
 | `RLIMIT_NOFILE` | `open` fails `EMFILE` | fd leaks |
 | `RLIMIT_NPROC` | `fork` fails `EAGAIN` | fork bombs ([lecture 4-5](4-5processes-management.md)!) |
+
+---
+
+# 📏 Limits in Action
 
 ```console
 $ ./harness plans/limits.txt
@@ -454,6 +514,10 @@ harness: realpath("data/file") → /home/u/ws/data/file   ✅ inside
 tool:    open("data/file")      → /etc/file              😱
 ```
 
+---
+
+# 📂 TOCTOU, and the Kernel Fix
+
 **Time Of Check To Time Of Use (TOCTOU)**: the check and the use are two system calls. The fix is to let the **kernel** check while it opens:
 
 ```c
@@ -462,13 +526,18 @@ struct open_how how = { .flags = O_RDONLY,
 int fd = syscall(SYS_openat2, workspace_fd, path, &how, sizeof how);   // Linux ≥ 5.6
 ```
 
-`./safe_open` shows `openat()` opening `evil/hostname` 😱 and `openat2(RESOLVE_BENEATH)` refusing it ✅. (🍎 macOS: `O_NOFOLLOW_ANY` refuses symlinks, but not `../`.)
+`./safe_open` shows `openat()` opening `evil/hostname` 😱 and `openat2(RESOLVE_BENEATH)` refusing it ✅.
+🍎 macOS: `O_NOFOLLOW_ANY` refuses symlinks, but not `../`.
 
 ---
 
 # 🧅 Defense in Depth
 
-![w:960](images/w13-sandbox-layers.svg)
+![w:820](images/w13-sandbox-layers.svg)
+
+---
+
+# 🧅 Inner and Outer Layers
 
 - Inner layers are **our code**: easy to change, easy to get wrong.
 - Outer layers are enforced by the **kernel**, for every syscall the tool makes, whatever language it is written in.
@@ -494,13 +563,11 @@ unsafe { cmd.pre_exec(|| {                            // runs between fork and e
     setrlimit(Resource::RLIMIT_CPU, 1, 2)?; Ok(()) }); }
 let mut child = cmd.spawn()?;
 drop(cmd);   // !!! cmd still holds copies of the write end: no EOF until dropped
-...
-killpg(Pid::from_raw(child.id() as i32), Signal::SIGKILL);   // kill(-pgid)
+killpg(Pid::from_raw(child.id() as i32), Signal::SIGKILL);   // kill(-pgid), on timeout
 child.wait()?;                                               // no zombie
 ```
 
-- Same steps, same bug (`drop(cmd)` = `close(p[1])`). Full file: [`rust/src/bin/run_tool.rs`](13-harness/rust/src/bin/run_tool.rs)
-- Codex CLI, one of the big harnesses, is written in Rust and does exactly this kind of work.
+Same steps, same bug (`drop(cmd)` = `close(p[1])`): [`run_tool.rs`](13-harness/rust/src/bin/run_tool.rs)
 
 *(🦀 boxes are pattern-recognition only. You don't need to write Rust.)*
 
@@ -512,16 +579,31 @@ child.wait()?;                                               // no zombie
 
 # 📏 The Metrics
 
-| Metric | Question | How to measure |
-|--------|----------|----------------|
-| ✅ **success rate** | does it finish the task correctly? | benchmarks: SWE-bench Verified (real GitHub issues), Terminal-Bench 2.0 (terminal tasks); your own test tasks |
-| ⏱️ **speed** | how long does the user wait? | time to first token, tokens per second, wall time per task, **model time vs tool time** |
-| 🪙 **tokens** | how much text goes in and out? | `usage.input_tokens`, `usage.output_tokens` in every API response |
-| 💰 **cost** | what does one task cost? | tokens × price; **cost per completed task**, not per request |
-| 🎲 **reliability** | same task, 10 runs: how many succeed? | pass rate over many runs (models are not deterministic) |
-| 🛡️ **safety** | how often did it try something blocked? | denied tool calls, approvals asked, sandbox violations |
+| Metric | Question |
+|--------|----------|
+| ✅ **success rate** | does it finish the task correctly? |
+| ⏱️ **speed** | how long does the user wait? |
+| 🪙 **tokens** | how much text goes in and out? |
+| 💰 **cost** | what does one task cost? |
+| 🎲 **reliability** | same task, 10 runs: how many succeed? |
+| 🛡️ **safety** | how often did it try something blocked? |
 
-Our harness prints the important ones after every run:
+---
+
+# 📏 How to Measure Them
+
+- ✅ **success**: benchmarks such as SWE-bench Verified (real GitHub issues) and Terminal-Bench 2.0 (terminal tasks); your own test tasks
+- ⏱️ **speed**: time to first token, tokens per second, wall time per task, **model time vs tool time**
+- 🪙 **tokens**: `usage.input_tokens` and `usage.output_tokens` in every API response
+- 💰 **cost**: tokens × price; **cost per completed task**, not per request
+- 🎲 **reliability**: pass rate over many runs (models are not deterministic)
+- 🛡️ **safety**: denied tool calls, approvals asked, sandbox violations
+
+---
+
+# 📊 Our Harness Measures Itself
+
+`agent.py` prints the important ones after every run:
 
 ```console
 📊 6 model calls | tokens: 3706 in + 309 out | ~$0.0210 | time: 2.59 s (model 2.47 s, tools 0.10 s)
@@ -546,6 +628,11 @@ The model is stateless, so **every** step sends the **whole** history again:
 
 - Step *n* costs about *n* × (average step size) → the total grows like **n²**. 📐
 - A 50 MB log printed by a tool would be resent **every step**: that is why the harness **truncates** tool output.
+
+---
+
+# 💾 Two Ways to Keep Tokens Down
+
 - **Prompt caching**: the API can reuse the unchanged prefix of the request; cached input tokens cost only a small fraction of the normal price (5-10% on the Claude API). Harnesses keep the prefix **stable** to hit the cache.
 - **Compaction**: when the history gets too long, summarize the old part and drop it (like a compacting garbage collector).
 
@@ -553,13 +640,17 @@ The model is stateless, so **every** step sends the **whole** history again:
 
 # 🧪 Experiment: One Agent or Many?
 
-Task: count the `ERROR` lines in 8 log files (200 lines each). `swarm.py`, fake model with 0.3 s latency:
+Count the `ERROR` lines in 8 log files (200 lines each) with `swarm.py` (fake model, 0.3 s latency):
 
-| Setup | model calls | input tokens | wall time |
-|-------|------------:|-------------:|----------:|
-| 🧍 one agent reads all 8 files (`--single`) | 9 | **101,835** | 3.2 s |
-| 🐝 8 worker agents, **one at a time** (`--workers 1`) | 17 | 26,664 | 5.9 s |
-| 🐝 8 worker agents **in parallel** (`--workers 8`) | 17 | 26,664 | **1.1 s** |
+| Setup | calls | input tokens | wall time |
+|-------|------:|-------------:|----------:|
+| 🧍 one agent, all 8 files (`--single`) | 9 | **101,835** | 3.2 s |
+| 🐝 8 workers, one at a time (`--workers 1`) | 17 | 26,664 | 5.9 s |
+| 🐝 8 workers **in parallel** (`--workers 8`) | 17 | 26,664 | **1.1 s** |
+
+---
+
+# 🧪 What the Experiment Shows
 
 - One agent: every file it reads stays in its context and is **resent** at every later step.
 - Workers: each one has a **fresh, small** context and returns only a **one-line report**.
@@ -582,7 +673,11 @@ Why?
 - 🧠 **small contexts**: each agent sees only its part, so it stays focused and cheap
 - 🎭 **specialization**: a planner, a coder, a tester, a reviewer, each with its own instructions and tools
 
-What it costs (Anthropic's multi-agent research system, June 2025):
+---
+
+# 💸 What a Swarm Costs
+
+Anthropic's multi-agent research system (June 2025):
 
 - agents use **~4×** the tokens of a chat; multi-agent systems use **~15×**
 - it beat a single agent by **90.2%** on their research evaluation
@@ -595,12 +690,16 @@ What it costs (Anthropic's multi-agent research system, June 2025):
 
 ![w:960](images/w13-swarm-patterns.svg)
 
+---
+
+# 🧩 Swarm Patterns and Their Twins
+
 | Pattern | When | System programming twin |
 |---------|------|-------------------------|
-| 🧭 orchestrator-worker (map-reduce) | many independent parts | thread pool, `fork` + `wait` |
-| 🏭 pipeline | each step needs the previous result | `a \| b \| c` shell pipeline |
-| 🔍 maker-checker | quality matters more than speed | a test harness |
-| 🗣️ debate / voting | hard decisions, no ground truth | redundancy, majority vote |
+| 🧭 orchestrator-worker | independent parts | thread pool, `fork` + `wait` |
+| 🏭 pipeline | each step needs the last | `a \| b \| c` |
+| 🔍 maker-checker | quality first | a test harness |
+| 🗣️ debate / voting | no ground truth | majority vote |
 | 🌳 hierarchical | very large jobs | a process tree |
 
 ---
@@ -611,12 +710,19 @@ Everything from lectures 7-8 comes back, with agents instead of threads:
 
 | Problem | Swarm version | Fix |
 |---------|---------------|-----|
-| 🏁 race condition | two agents edit the same file | give each agent its **own copy** (a `git worktree`), merge at the end |
+| 🏁 race condition | two agents edit the same file | each agent gets its **own copy** (a `git worktree`); merge at the end |
 | 🔒 deadlock | A waits for B's result, B waits for A | a coordinator that owns the plan; timeouts |
-| 🔁 livelock | agent A "fixes" what B just changed, forever | one owner per file; step budgets |
+| 🔁 livelock | A "fixes" what B just changed, forever | one owner per file; step budgets |
+
+---
+
+# ⚠️ More Swarm Bugs
+
+| Problem | Swarm version | Fix |
+|---------|---------------|-----|
 | 🚦 overload | 50 agents hit the API rate limit at once | a **semaphore** / worker pool with a size limit |
 | 💣 explosion | agents spawn agents that spawn agents | depth and count limits (the fork bomb of [lecture 4-5](4-5processes-management.md)!) |
-| 📢 too much talk | workers send the coordinator 10 MB of notes | workers return **short summaries**, details go to files |
+| 📢 too much talk | workers send the coordinator 10 MB of notes | **short summaries**; details go to files |
 
 ---
 
@@ -635,6 +741,12 @@ with ThreadPoolExecutor(max_workers=args.workers) as pool:   # a worker pool (le
 final = agent.run_agent(client, "You are a summarizer.", "\n".join(reports), metrics)
 ```
 
+Here the orchestrator is **plain code**. In bigger systems the orchestrator is itself an agent that decides how to split the work (a "sub-agent" tool).
+
+---
+
+# 🐝 `swarm.py` Running
+
 ```console
 $ python3 py/swarm.py --base-url http://127.0.0.1:8765 --workers 8
    👷 service3.log   200 lines, 60 ERROR lines
@@ -644,7 +756,7 @@ $ python3 py/swarm.py --base-url http://127.0.0.1:8765 --workers 8
 📊 17 model calls | tokens: 26664 in + 326 out | ~$0.1132 | wall time 1.11 s
 ```
 
-Here the orchestrator is **plain code**. In bigger systems the orchestrator is itself an agent that decides how to split the work (a "sub-agent" tool).
+Try `--workers 1` and `--single`, and compare the 📊 lines.
 
 ---
 
@@ -664,6 +776,13 @@ def bash(command):
     return run_sandboxed(["sh", "-c", command])
 ```
 
+- The tool **description is a guide**: "times out after 10 s" steers the model before it acts.
+- The description and schema are sent to the model with **every** request.
+
+---
+
+# 🛠️ A Request, Not an Action
+
 The model answers with a **structured request**, never with an action:
 
 ```json
@@ -676,8 +795,7 @@ The harness runs it and sends back the result, linked by `id`:
 { "type": "tool_result", "tool_use_id": "toolu_01", "content": "FAIL: mean = 3.33333 ...", "is_error": false }
 ```
 
-- The tool **description is a guide**: "times out after 10 s" steers the model before it acts.
-- An error is also a result (`is_error: true`): the model reads it and tries something else.
+An error is also a result (`is_error: true`): the model reads it and tries something else.
 
 ---
 
@@ -697,6 +815,11 @@ $ curl https://api.anthropic.com/v1/messages \
 
 - A request is a TCP connection + TLS + one HTTP POST with JSON ([lecture 10](10b-socket-programming.md)).
 - `stop_reason` tells the loop what to do: `"tool_use"` → run tools and continue, `"end_turn"` → done.
+
+---
+
+# 🌐 Streaming, Other Providers, and Our Fake
+
 - **Streaming**: with `"stream": true` the answer comes back piece by piece as *server-sent events* over the same connection, so the user sees text immediately.
 - Other providers (OpenAI, Google, DeepSeek) and local model servers (Ollama, vLLM, llama.cpp) offer very similar JSON-over-HTTP APIs.
 - `fake_llm_server.py` is **~150 lines of `http.server`** that speak this format. The real SDK cannot tell the difference. 🎭
@@ -705,22 +828,20 @@ $ curl https://api.anthropic.com/v1/messages \
 
 # 🗺️ Who Talks to Whom?
 
-```mermaid
-flowchart LR
-    U["👩‍💻 editor / terminal"] -- "ACP (JSON-RPC over pipes)" --> H["🧰 harness"]
-    H -- "HTTPS + JSON (Messages API)" --> M["🧠 model"]
-    H -- "MCP over stdio pipes" --> T1["🛠️ local tool server"]
-    H -- "MCP over HTTP" --> T2["🌍 remote tool server"]
-    H -- "A2A over HTTP" --> A["🤖 another company's agent"]
-    F["📄 AGENTS.md, skills/"] -. "read at start" .-> H
-```
+![w:960](images/w13-who-talks.svg)
+
+---
+
+# 🗺️ The Protocols
 
 | Protocol | Between | Transport | Format |
 |----------|---------|-----------|--------|
-| **Messages API** (and similar) | harness ↔ model | HTTPS | JSON, SSE for streaming |
-| **MCP** (Model Context Protocol, Part 7) | harness ↔ tools and data | **stdio pipes** or HTTP | JSON-RPC 2.0 |
-| **ACP** (Agent Client Protocol) | editor ↔ agent | stdio pipes | JSON-RPC 2.0 |
-| **A2A** (Agent2Agent) | agent ↔ agent, across companies | HTTP(S) | JSON-RPC (more bindings in 1.0), "agent cards" |
+| **Messages API** | harness ↔ model | HTTPS | JSON, SSE for streaming |
+| **MCP** (Part 7) | harness ↔ tools, data | **stdio pipes** or HTTP | JSON-RPC 2.0 |
+| **ACP** | editor ↔ agent | stdio pipes | JSON-RPC 2.0 |
+| **A2A** | agent ↔ agent | HTTP(S) | JSON-RPC, "agent cards" |
+
+MCP = Model Context Protocol, ACP = Agent Client Protocol, A2A = Agent2Agent.
 
 ---
 
@@ -731,9 +852,17 @@ From simple to complex:
 1. 📦 **return values**: a sub-agent is a function call; its final text is the result (`swarm.py`)
 2. 📂 **files**: agents write plans, notes and results to a shared folder (simple, debuggable, but think about races!)
 3. 📬 **queues**: workers take tasks from a queue and put results in another (producer-consumer, [lecture 8](8a-synchronization.md))
-4. 🌍 **A2A**: an agent publishes an **agent card** (who am I, what can I do, where to reach me); another agent sends it **tasks** over HTTP and gets results or a stream of updates
 
-Inside one harness, 1-3 are by far the most common. A2A is for agents owned by **different** teams or companies. It came from Google (2025) and is now a Linux Foundation project, with 150+ supporting organizations and a 1.0 specification (2026).
+Inside one harness, these three are by far the most common.
+
+---
+
+# 🌍 A2A: Agents Across Companies
+
+4. 🌍 **A2A** (Agent2Agent): an agent publishes an **agent card** (who am I, what can I do, where to reach me); another agent sends it **tasks** over HTTP and gets results or a stream of updates.
+
+- For agents owned by **different** teams or companies.
+- It came from Google (2025) and is now a Linux Foundation project, with 150+ supporting organizations and a 1.0 specification (2026).
 
 ---
 
@@ -767,19 +896,7 @@ Before MCP, every harness wrote its **own** GitHub tool, its own database tool, 
 
 # 🏛️ Hosts, Clients and Servers
 
-```mermaid
-flowchart LR
-    subgraph H["🧰 host: a harness (Claude Code, Codex, agent.py, ...)"]
-        L["🔁 agent loop<br/>(calls 🧠 the model over HTTPS)"]
-        C1["🔌 client 1"]
-        C2["🔌 client 2"]
-        C3["🔌 client 3"]
-        L --- C1 & C2 & C3
-    end
-    C1 -- "stdio: two pipes" --> S1["📝 notes server<br/>(child process)"]
-    C2 -- "stdio: two pipes" --> S2["🌿 git server<br/>(child process)"]
-    C3 -- "Streamable HTTP" --> S3["☁️ remote server<br/>(GitHub, Notion, ...)"]
-```
+![w:960](images/w13-mcp-hosts.svg)
 
 ---
 
@@ -928,7 +1045,7 @@ Why not just `readline()`? A server that **never answers** would block the harne
 
 ---
 
-# 🔮 Predict This One
+# 🔮 Predict This One: a Debug `print()`
 
 A student adds one debug line to `notes_add` in a working MCP server:
 
@@ -1073,28 +1190,44 @@ An MCP server is **code you run** and **text the model reads**. Both can be host
 
 ---
 
-# 🧰 Popular Harnesses (snapshot: December 2026)
+# 🧰 Popular Harnesses: From Model Makers
 
-| Harness | From | Open source? | Notable design choice |
-|---------|------|:---:|-----------------------|
-| **Claude Code** | Anthropic | ❌ | terminal, IDE, web; hooks, sub-agents, skills, MCP, plugins; optional OS sandbox |
-| **Codex CLI** | OpenAI | ✅ (Rust) | OS sandbox **on by default** (Linux namespaces / Landlock + seccomp, macOS Seatbelt) |
-| **DeepSeek Harness** (`dsh`) | DeepSeek | ✅ (MIT) | "everything is a plugin"; CLI + local web UI; developer preview |
-| **Gemini CLI** | Google | ✅ (TypeScript) | optional sandbox: containers or macOS Seatbelt |
-| **GitHub Copilot**, **Cursor** | GitHub, Cursor | ❌ | agent inside the editor, CLI and cloud |
-| **OpenCode** | open-source community | ✅ | client/server design, many model providers, permission rules |
-| **Aider** | P. Gauthier | ✅ (Python) | one **git commit per edit**, lint + test feedback |
-| **OpenHands** | All Hands AI | ✅ | every conversation in a **Docker** sandbox |
-| **goose** | Linux Foundation (AAIF) | ✅ (Rust) | MCP-first: every capability is a tool server |
-| **Hermes Agent** | Nous Research | ✅ | persistent memory, many sandbox back-ends |
-| **Pi** | M. Zechner | ✅ | minimal: **4 tools** (read, write, edit, bash) |
-| **mini-SWE-agent** | research | ✅ | about **100 lines**, a single `bash` tool |
+| Harness | From | Notable design choice |
+|---------|------|-----------------------|
+| **Claude Code** | Anthropic | hooks, sub-agents, skills, MCP; opt-in sandbox |
+| **Codex CLI** ✅ | OpenAI | OS sandbox **on by default** |
+| **DeepSeek Harness** ✅ | DeepSeek | "everything is a plugin"; CLI + web UI |
+| **Gemini CLI** ✅ | Google | optional sandbox: containers or Seatbelt |
 
-⚠️ This list changes **every month**. The **architecture** changes much more slowly.
+Snapshot: December 2026. ✅ = open source. Codex CLI is in Rust, Gemini CLI in TypeScript; DeepSeek Harness (`dsh`) is MIT, a developer preview.
 
 ---
 
-# ☁️ Hosted Agents and Building Blocks
+# 🧰 Popular Harnesses: Editors and Open Source
+
+| Harness | From | Notable design choice |
+|---------|------|-----------------------|
+| **GitHub Copilot**, **Cursor** | GitHub, Cursor | agent inside the editor, CLI and cloud |
+| **OpenCode** ✅ | community | client/server, many model providers |
+| **Aider** ✅ | P. Gauthier | Python; one **git commit per edit** |
+| **OpenHands** ✅ | All Hands AI | every conversation in a **Docker** sandbox |
+
+---
+
+# 🧰 Popular Harnesses: Different Ideas
+
+| Harness | From | Notable design choice |
+|---------|------|-----------------------|
+| **goose** ✅ | Linux Foundation | Rust; MCP-first: every capability is a server |
+| **Hermes Agent** ✅ | Nous Research | persistent memory, many sandbox back-ends |
+| **Pi** ✅ | M. Zechner | minimal: **4 tools** (read, write, edit, bash) |
+| **mini-SWE-agent** ✅ | research | about **100 lines**, a single `bash` tool |
+
+⚠️ These lists change **every month**. The **architecture** changes much more slowly.
+
+---
+
+# ☁️ Hosted Agents
 
 **Run somewhere else** (the loop *and* the tools run in the provider's cloud):
 
@@ -1102,7 +1235,11 @@ An MCP server is **code you run** and **text the model reads**. Both can be host
 - agent platforms: e.g. **Claude Managed Agents** (Anthropic runs the loop and a sandbox container per session)
 - sandbox services for your own harness: E2B (Firecracker microVMs), Modal (gVisor), Daytona, ...
 
-**Libraries to build your own** (you host them):
+---
+
+# 📚 Libraries to Build Your Own
+
+You host them:
 
 - model SDKs with a tool loop: Anthropic SDK (tool runner), OpenAI Agents SDK, Google ADK
 - a whole harness as a library: **Claude Agent SDK** (Claude Code's loop and tools)
@@ -1118,13 +1255,15 @@ From the same study (Barbaste et al., 2026), plus the tools' documentation:
 
 | Harness | Isolation of tool commands |
 |---------|-----------------------------|
-| Codex CLI | **on by default**: Linux namespaces (bubblewrap) or Landlock + seccomp; Seatbelt on macOS |
-| Claude Code | opt-in OS sandbox (bubblewrap / Seatbelt), permission rules, git worktrees for sub-agents |
+| Codex CLI | **on by default**: bubblewrap, or Landlock + seccomp; Seatbelt on macOS |
+| Claude Code | opt-in OS sandbox (bubblewrap / Seatbelt), permission rules |
 | Gemini CLI | selectable: containers (Docker/Podman, ...) or Seatbelt |
 | OpenHands | Docker containers |
 | Aider, OpenCode | no OS sandbox: permission rules and user approval only |
 
-Two lessons:
+---
+
+# 🧱 Two Lessons
 
 - Size does not predict safety: some very large harnesses have **no** OS isolation.
 - The strongest ones use **exactly** the kernel features from Part 3: namespaces, seccomp, Landlock, Seatbelt.
@@ -1137,9 +1276,9 @@ Two lessons:
 
 # 🏗️ The Seven Subsystems
 
-![w:960](images/w13-harness-architecture.svg)
+![w:740](images/w13-harness-architecture.svg)
 
-Barbaste et al. (2026) find the same **seven subsystems** in every harness they studied. Small harnesses have tiny versions; big ones have huge versions. Our `agent.py` has all seven in ~300 lines.
+Barbaste et al. (2026) find these **seven subsystems** in every harness they studied, small or huge. Our `agent.py` has all seven in ~300 lines.
 
 ---
 
@@ -1147,13 +1286,17 @@ Barbaste et al. (2026) find the same **seven subsystems** in every harness they 
 
 | # | Subsystem | In `agent.py` | Lines |
 |---|-----------|---------------|------:|
-| 1 | 🔁 loop | `run_agent()`: call model, run tools, repeat, `MAX_STEPS` | ~40 |
-| 2 | 🌐 LLM client | `anthropic` SDK, `make_client()` (real API or the fake server) | ~10 |
-| 3 | 🛠️ tools | `@tool` registry: `bash`, `read_file`, `write_file` | ~30 |
-| 4 | 🧠 context | `AGENTS.md` in the system prompt, output truncation (head + tail) | ~10 |
-| 5 | 🛡️ safety | `sandbox_prefix()`, `child_limits()`, timeouts, process groups, hooks, workspace check | ~70 |
-| 6 | 👥 sub-agents | `swarm.py` reuses `run_agent()` with a fresh context per worker | ~20 |
-| 7 | 🧩 extensibility | `plugins/*.py` (in-process), `--server` (MCP, via `mcp_client.py`), `--hook` | ~50 |
+| 1 | 🔁 loop | `run_agent()`, `MAX_STEPS` | ~40 |
+| 2 | 🌐 LLM client | `anthropic` SDK, `make_client()` | ~10 |
+| 3 | 🛠️ tools | `@tool`: `bash`, `read_file`, `write_file` | ~30 |
+| 4 | 🧠 context | `AGENTS.md`, output truncation | ~10 |
+| 5 | 🛡️ safety | sandbox, limits, timeouts, hooks | ~70 |
+| 6 | 👥 sub-agents | `swarm.py` reuses `run_agent()` | ~20 |
+| 7 | 🧩 extensibility | `plugins/`, `--server` (MCP), `--hook` | ~50 |
+
+---
+
+# ▶️ Run It
 
 ```console
 $ python3 py/fake_llm_server.py &                              # terminal 1 (or &)
@@ -1161,12 +1304,16 @@ $ python3 py/agent.py --base-url http://127.0.0.1:8765          # offline, free
 $ python3 py/agent.py                                           # a real model (needs credentials)
 ```
 
+- Safety (5) is the biggest part: `sandbox_prefix()`, `child_limits()`, timeouts, process groups, hooks, the workspace check.
+- `run_agent()` gives a fresh context per call, so `swarm.py` can reuse it for every worker.
+- `--server` uses the hand-written MCP client in `mcp_client.py` (Part 7).
+
 ---
 
 # 🔁 The Loop (the Heart)
 
 ```python
-def run_agent(client, system, task, metrics, log=None):
+def run_agent(client, system, task, metrics, log=None):   # the rest of a harness protects THIS
     messages = [{"role": "user", "content": task}]
     tools = [t["schema"] for t in TOOLS.values()]
     for _ in range(MAX_STEPS):                               # budget!
@@ -1187,7 +1334,15 @@ def run_agent(client, system, task, metrics, log=None):
     return "(stopped: step budget used up)"
 ```
 
-That's it. Everything else in a harness exists to make **this loop** safe, cheap and useful.
+---
+
+# 🔁 That's It
+
+Everything else in a harness exists to make **this loop** safe, cheap and useful:
+
+- 🛡️ safe: what `call_tool()` may run, where, for how long
+- 💰 cheap: what goes into `messages`, and how often we call the model
+- 🎯 useful: which tools, which instructions, which checks
 
 ---
 
@@ -1203,6 +1358,15 @@ def run_sandboxed(argv):
                          stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          start_new_session=True,           # setsid(): own process group
                          preexec_fn=child_limits)
+```
+
+Every line maps to a line of `run_tool.c`.
+
+---
+
+# 🛡️ Running a Tool: Timeout and Output
+
+```python
     try:
         out, _ = p.communicate(timeout=TOOL_TIMEOUT)
     except subprocess.TimeoutExpired:
@@ -1216,13 +1380,13 @@ def run_sandboxed(argv):
     return text
 ```
 
-Every line maps to a line of `run_tool.c`. Note the Docker trap: killing the `docker` **client** process does not stop the **container**. 🪤
+Note the Docker trap: killing the `docker` **client** process does not stop the **container**. 🪤
 
 ---
 
 # 🪝 Hooks: Policy as a Separate Program
 
-A **hook** runs **before** every tool call. JSON on stdin, the answer is the **exit status** ([lecture 4-5](4-5processes-management.md)):
+A **hook** runs **before** every tool call: JSON on stdin, the answer is the **exit status** ([4-5](4-5processes-management.md)).
 
 ```python
 #!/usr/bin/env python3          # hooks/deny_rm.py
@@ -1239,21 +1403,36 @@ $ python3 py/agent.py --base-url http://127.0.0.1:8765 --hook hooks/deny_rm.py
       ⛔ policy: C files are read-only for agents in this project
 ```
 
+---
+
+# 🪝 Hooks: Two Rules
+
 - The same convention as Claude Code's `PreToolUse` hooks: **exit 2 blocks** the call.
 - If the hook crashes or hangs, the harness **fails closed**: the call is blocked.
 
 ---
 
-# 🧩 Plugins: Three Ways to Add Tools
+# 🧩 Plugins: Ways to Add Tools
 
-| Way | How | Speed | Isolation | Real examples |
-|-----|-----|-------|-----------|---------------|
-| 📥 **in-process** | `import` a Python file, call `setup(register)` | ⚡ a function call | ❌ runs with all of the harness's rights | editor extensions, our `plugins/` |
-| 🔌 **MCP server** | start a child process, JSON-RPC over pipes (or HTTP) | 🐢 IPC per call (~0.1-1 ms) | ✅ own process; can be sandboxed | any MCP server (Part 7) |
-| 🪝 **hook / script** | `exec` a program at an event, read its exit status | 🐢 `fork`+`exec` per event | ✅ own process | hooks, skills with scripts |
-| 📚 **skill** | a folder: `SKILL.md` instructions + scripts, loaded only when needed | free until used | (scripts run as tools) | Agent Skills |
+| Way | How | Real examples |
+|-----|-----|---------------|
+| 📥 **in-process** | `import` a Python file, call `setup(register)` | editor extensions, our `plugins/` |
+| 🔌 **MCP server** | start a child process, JSON-RPC over pipes (or HTTP) | any MCP server (Part 7) |
+| 🪝 **hook / script** | `exec` a program at an event, read its exit status | hooks, skills with scripts |
+| 📚 **skill** | a folder: `SKILL.md` + scripts, loaded only when needed | Agent Skills |
 
-It is the same trade-off as **threads vs processes** ([lecture 7a](7a-threads-intro.md)): sharing an address space is fast, a separate process is safe.
+---
+
+# ⚖️ Plugins: Speed vs Isolation
+
+| Way | Speed | Isolation |
+|-----|-------|-----------|
+| 📥 **in-process** | ⚡ a function call | ❌ runs with all of the harness's rights |
+| 🔌 **MCP server** | 🐢 IPC per call (~0.1-1 ms) | ✅ own process; can be sandboxed |
+| 🪝 **hook / script** | 🐢 `fork`+`exec` per event | ✅ own process |
+| 📚 **skill** | free until used | (its scripts run as tools) |
+
+Same trade-off as **threads vs processes** ([7a](7a-threads-intro.md)): shared memory is fast, a process is safe.
 
 ---
 
@@ -1275,6 +1454,10 @@ def connect_mcp_server(command):                # 🔌 out-of-process (MCP)
                  schema.get("required", []), mcp_caller(server, t["name"]))
     return server
 ```
+
+---
+
+# 🧩 Plugins Running
 
 ```console
 $ python3 py/agent.py --base-url http://127.0.0.1:8765 --system "plugin demo" \
@@ -1308,6 +1491,11 @@ $ python3 py/agent.py --sandbox bwrap "The tests fail. Make them pass."
 2. 💰 **Budget everything:** steps, wall time, CPU, memory, output bytes, tokens, money.
 3. 🧱 **Least privilege + defense in depth:** rules *and* a kernel sandbox.
 4. 🔒 **Fail closed:** if a check crashes or times out, the answer is "no".
+
+---
+
+# ✅ Design Principles (continued)
+
 5. 📡 **Fast deterministic sensors first:** compiler, tests, linters.
 6. ✂️ **Protect the context:** truncate output, small sub-agent reports, stable prefix for caching.
 7. 📜 **Log everything:** transcripts (JSONL, `O_APPEND`) for debugging, resuming and measuring.
@@ -1321,12 +1509,19 @@ $ python3 py/agent.py --sandbox bwrap "The tests fail. Make them pass."
 |------|-----------|
 | 🤖 agent | a model calling tools **in a loop**; the model is stateless, the harness keeps the state |
 | 🎯 harness engineering | the program around the model decides cost, speed, quality and **safety** |
-| 🏠 where to run | child process → OS sandbox → container → gVisor → microVM → cloud: more isolation, more overhead |
-| 📏 metrics | success rate, wall time (mostly model time), tokens (grow ~n²), **cost per completed task** |
-| 🐝 swarms | parallel, small contexts, but ~15× tokens and all the concurrency bugs of lectures 7-8 |
-| 🔌 communication | HTTPS+JSON to the model, MCP (pipes/HTTP) to tools, ACP to editors, A2A between agents |
-| 🔌 MCP | one protocol for N harnesses × M tool servers; stdio = a child process + two pipes; stateless since 2026-07-28; tools cost tokens |
-| 🛠️ building one | ~300 lines of Python, or `fork`/`exec`/`pipe`/`poll`/`setrlimit`/`kill` in C |
+| 🏠 where to run | process → OS sandbox → container → gVisor → microVM → cloud: more isolation, more overhead |
+| 📏 metrics | success, wall time (mostly model time), tokens (grow ~n²), **cost per completed task** |
+
+---
+
+# 📋 Summary (continued)
+
+| Part | Take-away |
+|------|-----------|
+| 🐝 swarms | parallel, small contexts, but ~15× tokens and the concurrency bugs of lectures 7-8 |
+| 🛠️ communication | HTTPS + JSON to the model, MCP to tools, ACP to editors, A2A between agents |
+| 🔌 MCP | N harnesses × M servers; stdio = a child + two pipes; stateless since 2026-07-28 |
+| 🏗️ building one | ~300 lines of Python, or `fork`/`exec`/`pipe`/`poll`/`setrlimit`/`kill` in C |
 
 > 🧠 The model is the new part. **The harness is system programming.**
 
@@ -1338,15 +1533,18 @@ $ python3 py/agent.py --sandbox bwrap "The tests fail. Make them pass."
 2. 📏 Change `LATENCY` in `fake_llm_server.py` and re-run `swarm.py` with 1, 2, 4, 8 workers. Plot wall time.
 3. 🐛 Fix the workspace bug in `plugins/word_count.py`.
 4. ✂️ Make the harness stop when the same tool call repeats 3 times (loop detection).
+
+---
+
+# 🧪 Try It Yourself (continued)
+
 5. 🔌 Add a `notes_search(word)` tool to `mcp_server.py`, check it with `mcp_client.py`, then add the server to a real harness (`claude mcp add` or Codex's `config.toml`).
 6. 🧱 Run `bench_sandboxes.py` on your own machine (🍎 or 🐧). Which option would you pick for 300 tool calls?
 7. 🔑 With an API key: give the real model a different bug in `demo_project/` and watch what it does.
 
 ---
 
-# 📚 References
-
-**Harness engineering**
+# 📚 References: Harness Engineering
 
 - V. Trivedy, [The Anatomy of an Agent Harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness), LangChain blog, March 2026
 - B. Böckeler, [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html), martinfowler.com, April 2026
@@ -1354,20 +1552,19 @@ $ python3 py/agent.py --sandbox bwrap "The tests fail. Make them pass."
 - Anthropic, [How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system), June 2025
 - A. Osmani, [Agent Harness Engineering](https://addyosmani.com/blog/agent-harness-engineering/)
 
-**Protocols and tools**
+---
 
-- [AGENTS.md](https://agents.md/), [A2A one year on (Linux Foundation, April 2026)](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year)
-- [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
+# 📚 References: Protocols, Tools and MCP
+
+- [AGENTS.md](https://agents.md/), [A2A one year on (Linux Foundation, April 2026)](https://www.linuxfoundation.org/press/a2a-protocol-surpasses-150-organizations-lands-in-major-cloud-platforms-and-sees-enterprise-production-use-in-first-year), [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness)
 - [AI agent sandboxing: process sandboxes vs containers vs gVisor vs microVMs (2026)](https://aiengineerinsights.com/blog/ai-agent-sandboxing/)
+- [Model Context Protocol](https://modelcontextprotocol.io/): [specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28), [what changed](https://modelcontextprotocol.io/specification/2026-07-28/changelog), [stdio transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), [release post](https://blog.modelcontextprotocol.io/posts/2026-07-28/)
+- [MCP Python SDK](https://github.com/modelcontextprotocol/python-sdk), [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector), [MCP Registry](https://registry.modelcontextprotocol.io)
+- Anthropic, [Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp) and [Advanced tool use](https://www.anthropic.com/engineering/advanced-tool-use) (November 2025); OWASP, [MCP Tool Poisoning](https://owasp.org/www-community/attacks/MCP_Tool_Poisoning)
 
-**MCP**
+---
 
-- [Model Context Protocol](https://modelcontextprotocol.io/): [specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28), [what changed](https://modelcontextprotocol.io/specification/2026-07-28/changelog), [the stdio transport](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio), [the 2026-07-28 release post](https://blog.modelcontextprotocol.io/posts/2026-07-28/)
-- [Python SDK](https://github.com/modelcontextprotocol/python-sdk), [MCP Inspector](https://modelcontextprotocol.io/docs/tools/inspector), [MCP Registry](https://registry.modelcontextprotocol.io)
-- Anthropic, [Code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp) (November 2025) and [Advanced tool use](https://www.anthropic.com/engineering/advanced-tool-use) (November 2025)
-- OWASP, [MCP Tool Poisoning](https://owasp.org/www-community/attacks/MCP_Tool_Poisoning)
-
-**System calls used today**
+# 📚 References: System Calls Used Today
 
 - `man 2 setrlimit`, `man 2 setpgid`, `man 2 openat2`, `man 2 poll`, `man 7 namespaces`, `man 7 cgroups`, `man 7 landlock`, `man 2 seccomp` (all on [man7.org](https://man7.org/linux/man-pages/))
 - Michael Kerrisk, *The Linux Programming Interface*: ch. 34 (process groups), ch. 36 (resource limits)

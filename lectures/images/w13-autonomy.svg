@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 300" width="1000" height="300" role="img">
+<defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="300" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="280" rx="10" fill="#1c2330"/>
+<text x="500.0" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">Levels of autonomy</text>
+<text x="500.0" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">every step to the right: less human checking, more harness</text>
+<rect x="45" y="105" width="160" height="100" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="125.0" y="145.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">💬 Chat</text>
+<text x="125.0" y="165.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">answers questions</text>
+<rect x="231" y="105" width="160" height="100" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="311.0" y="135.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🧩 Assistant</text>
+<text x="311.0" y="155.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">one tool call,</text>
+<text x="311.0" y="175.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">you approve</text>
+<line x1="207" y1="155" x2="229" y2="155" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<rect x="417" y="105" width="160" height="100" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="497.0" y="145.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🤖 Agent</text>
+<text x="497.0" y="165.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">loops until done</text>
+<line x1="393" y1="155" x2="415" y2="155" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<rect x="603" y="105" width="160" height="100" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="683.0" y="135.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">☁️ Background</text>
+<text x="683.0" y="155.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">runs for hours</text>
+<text x="683.0" y="175.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">in the cloud</text>
+<line x1="579" y1="155" x2="601" y2="155" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<rect x="789" y="105" width="160" height="100" rx="6" fill="#2a1d3f" stroke="#bc8cff" stroke-width="2"/>
+<text x="869.0" y="135.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🐝 Swarm</text>
+<text x="869.0" y="155.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">many agents</text>
+<text x="869.0" y="175.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">in parallel</text>
+<line x1="765" y1="155" x2="787" y2="155" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<line x1="80" y1="245" x2="920" y2="245" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<text x="500" y="230" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">more tools, more limits, more isolation, more logging</text>
+</svg>
