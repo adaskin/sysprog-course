@@ -7,7 +7,7 @@ fn atomic_save(path: &str, data: &[u8]) -> std::io::Result<()> {
     let tmp = format!("{path}.tmp.{}", std::process::id());
     let mut f = OpenOptions::new().write(true).create_new(true).open(&tmp)?; // O_CREAT|O_EXCL
     let result = f.write_all(data)            // partial-write loop for us
-        .and_then(|_| f.sync_all())           // fsync
+        .and_then(|_| f.sync_all())           // fsync (F_FULLFSYNC on macOS)
         .and_then(|_| fs::rename(&tmp, path)); // atomic swap of the name
     if result.is_err() {
         let _ = fs::remove_file(&tmp);        // clean up on any error

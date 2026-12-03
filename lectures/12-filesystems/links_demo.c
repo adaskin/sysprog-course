@@ -1,5 +1,7 @@
 /* links_demo.c - hard links, symlinks, and "deleting" a file that is open.
- * usage: ./links_demo   (works in a fresh scratch dir "links_tmp") */
+ * usage: ./links_demo   (works in a fresh scratch dir "links_tmp")
+ * Same output on Linux and macOS (inode numbers differ).
+ * Find "deleted but still open" files: `lsof +L1` (Linux and macOS). */
 #include <fcntl.h>
 #include <stdio.h>
 #include <stdlib.h>

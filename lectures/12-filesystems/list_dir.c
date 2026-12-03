@@ -1,6 +1,10 @@
 /* list_dir.c - list a directory like a tiny `ls -l`.
  * usage: ./list_dir [dir]
- * A directory is just a table of (name -> inode number) entries. */
+ * A directory is just a table of (name -> inode number) entries.
+ *
+ * macOS / BSD note: struct dirent also has d_namlen and d_type there;
+ * Linux has d_type but not d_namlen. d_ino and d_name are POSIX: use those
+ * (and strlen(d_name)) for portable code. fstatat() exists on macOS 10.10+. */
 #include <dirent.h>
 #include <fcntl.h>
 #include <stdio.h>

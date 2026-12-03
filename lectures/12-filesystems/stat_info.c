@@ -1,6 +1,11 @@
 /* stat_info.c - what the kernel knows about a file (its inode).
  * usage: ./stat_info <path>...
- * Try it on a regular file, a directory, a symlink, /dev/null. */
+ * Try it on a regular file, a directory, a symlink, /dev/null.
+ *
+ * Compare with the shell: `stat file` on Linux, `stat -x file` on macOS
+ * (the BSD stat prints one cryptic line by default).
+ * macOS note: st_mtime is a macro there too (st_mtimespec.tv_sec), so the
+ * code below works on both. */
 #include <stdio.h>
 #include <sys/stat.h>
 #include <time.h>

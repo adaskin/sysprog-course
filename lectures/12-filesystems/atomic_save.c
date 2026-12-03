@@ -1,6 +1,11 @@
 /* atomic_save.c - update a cache file so readers never see half of it.
  * usage: ./atomic_save <file> <text>
- * Pattern: write a temp file -> fsync -> rename over the old name. */
+ * Pattern: write a temp file -> fsync -> rename over the old name.
+ *
+ * macOS note: fsync() there only pushes data to the drive, which may still
+ * keep it in its own cache. For a real "on the platter" guarantee macOS has
+ * fcntl(fd, F_FULLFSYNC) (used below when available). Linux fsync() already
+ * asks the drive to flush. */
 #include <fcntl.h>
 #include <stdio.h>
 #include <string.h>
@@ -20,7 +25,11 @@ int atomic_save(const char *path, const char *data, size_t len)
         if (n == -1) { perror("write"); goto fail; }
         off += (size_t)n;
     }
+#ifdef F_FULLFSYNC                         /* macOS */
+    if (fcntl(fd, F_FULLFSYNC) == -1 && fsync(fd) == -1) { perror("fsync"); goto fail; }
+#else
     if (fsync(fd) == -1) { perror("fsync"); goto fail; }  /* data on disk */
+#endif
     if (close(fd) == -1) { perror("close"); unlink(tmp); return -1; }
 
     if (rename(tmp, path) == -1) {         /* atomic swap of the NAME */

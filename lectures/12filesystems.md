@@ -33,7 +33,7 @@ Today: the calls that work on the **file system around the bytes**:
 
 ```bash
 ls -i          # show inode numbers
-stat file.txt  # show the whole inode
+stat file.txt  # show the whole inode   (🍎 macOS: stat -x file.txt)
 ```
 
 ---
@@ -102,6 +102,8 @@ closedir(d);
 
 - Every directory contains `.` (itself) and `..` (its parent): skip them when you recurse.
 - The order is **not** sorted. `ls` sorts for you.
+- 🍎 macOS/BSD: `struct dirent` also has `d_namlen`; Linux does **not**. Use `strlen(e->d_name)` for code that builds on both.
+- `d_type` (`DT_DIR`, `DT_REG`, ...) exists on Linux and macOS but is not POSIX, and some file systems return `DT_UNKNOWN`. When in doubt, `stat` it.
 - `mkdir(path, 0755)` creates a directory, `rmdir(path)` removes an **empty** one.
 
 ---
@@ -112,7 +114,7 @@ closedir(d);
 stat(e->d_name, &st);   /* ❌ looks for the name in YOUR cwd, not in `path` */
 ```
 
-This works only when `path` is `"."`. Two fixes:
+This works only when `path` is `"."`. (The older [`dir_search.c`](12-filesystems/dir_search.c) and [`directory_search.c`](12-filesystems/directory_search.c) had this bug; both are fixed now, one with each method.) Two fixes:
 
 ```c
 /* ✅ 1: build the full path */
@@ -215,7 +217,7 @@ std::fs::rename("old", "new")?;         // rename
 |---|---|---|
 | `chmod(path, 0640)` / `fchmod(fd, ...)` | `chmod 640 f` | permission bits in `st_mode` |
 | `chown(path, uid, gid)` | `chown` | owner (usually needs root) |
-| `truncate(path, len)` / `ftruncate(fd, len)` | `truncate -s` | `st_size` (grow with zeros or cut) |
+| `truncate(path, len)` / `ftruncate(fd, len)` | `truncate -s` (Linux only) | `st_size` (grow with zeros or cut) |
 | `utimensat(...)` | `touch` | access / modification times |
 | `access(path, R_OK)` | `test -r` | *checks* permission, changes nothing |
 
@@ -248,6 +250,7 @@ rename("cache.json.tmp.1234", "cache.json");   /* atomic name swap */
 - Readers see the **old** file or the **new** file, never half of one.
 - Editors, package managers, databases and model-checkpoint savers all use this trick.
 - (For full crash safety you can also `fsync` the **directory**, so the new name itself is durable.)
+- 🍎 macOS: `fsync` does not force the drive to empty its own cache. Use `fcntl(fd, F_FULLFSYNC)` there ([`atomic_save.c`](12-filesystems/atomic_save.c) does this with `#ifdef F_FULLFSYNC`; Rust's `sync_all` does it for you).
 
 ▶️ `./atomic_save cache.txt "model=v2"` ([`atomic_save.c`](12-filesystems/atomic_save.c))
 
@@ -287,7 +290,7 @@ std::fs::rename(&tmp, path)?;    // atomic swap
 ## 🧪 Try It
 
 1. Run `./stat_info` on a file, then `ln` it twice and run it again. Which field changed?
-2. Fix the `d_name` bug in [`directory_search.c`](12-filesystems/directory_search.c) and make it search **recursively** (skip `.` and `..`, and do not follow symlinks into loops).
+2. Make [`directory_search.c`](12-filesystems/directory_search.c) search **recursively** (skip `.` and `..`, and do not follow symlinks into loops).
 3. Run `while true; do cat cache.txt; done` in one terminal and `./atomic_save cache.txt ...` repeatedly in another. Can you ever see a half-written file? Now try with `echo ... > cache.txt` instead.
 
 ---
