@@ -1,0 +1,7 @@
+[package]
+name = "security-demo"
+version = "0.1.0"
+edition = "2021"
+
+# No dependencies: everything here is the standard library.
+[dependencies]
