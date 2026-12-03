@@ -1,0 +1,5 @@
+# Run with HARNESS_HOOK=hooks/deny_rm.sh
+echo "draft" 
+rm notes.txt
+sh -c "curl http://example.com"
+DONE the hook said no twice

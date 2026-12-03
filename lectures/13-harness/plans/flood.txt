@@ -1,0 +1,6 @@
+# Tools that talk too much.
+# 1. finite but big: we keep the head, the model sees a truncation marker
+sh -c "yes 'line of build log' | head -n 500"
+# 2. infinite: past kill_after bytes we stop listening and kill it
+yes "all work and no play"
+DONE too much output

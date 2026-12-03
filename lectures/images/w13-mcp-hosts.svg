@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 420" width="1000" height="420" role="img">
+<defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="420" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="400" rx="10" fill="#1c2330"/>
+<text x="500.0" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">MCP: hosts, clients and servers</text>
+<text x="500.0" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">one client per server; the model never talks to a server directly</text>
+<rect x="40" y="88" width="470" height="300" rx="10" fill="none" stroke="#58a6ff" stroke-width="2" stroke-dasharray="4,4"/>
+<text x="275" y="106" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#58a6ff" text-anchor="middle" dominant-baseline="central">🧰 host: a harness (Claude Code, Codex, agent.py, ...)</text>
+<rect x="65" y="190" width="175" height="100" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="152.5" y="221.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🔁 agent loop</text>
+<text x="152.5" y="240.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">calls 🧠 the model</text>
+<text x="152.5" y="259.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">over HTTPS</text>
+<rect x="320" y="128" width="160" height="54" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="400.0" y="155.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🔌 client 1</text>
+<line x1="242" y1="240" x2="318" y2="155" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<rect x="700" y="124" width="260" height="62" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="830.0" y="145.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📝 notes server</text>
+<text x="830.0" y="164.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">(child process)</text>
+<line x1="482" y1="155" x2="698" y2="155" stroke="#3fb950" stroke-width="2" marker-end="url(#mg)"/>
+<text x="590" y="141" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">stdio: two pipes</text>
+<rect x="320" y="218" width="160" height="54" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="400.0" y="245.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🔌 client 2</text>
+<line x1="242" y1="240" x2="318" y2="245" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<rect x="700" y="214" width="260" height="62" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="830.0" y="235.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🌿 git server</text>
+<text x="830.0" y="254.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">(child process)</text>
+<line x1="482" y1="245" x2="698" y2="245" stroke="#3fb950" stroke-width="2" marker-end="url(#mg)"/>
+<text x="590" y="231" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">stdio: two pipes</text>
+<rect x="320" y="308" width="160" height="54" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="400.0" y="335.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🔌 client 3</text>
+<line x1="242" y1="240" x2="318" y2="335" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<rect x="700" y="304" width="260" height="62" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="830.0" y="325.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">☁️ remote server</text>
+<text x="830.0" y="344.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">(GitHub, Notion, ...)</text>
+<line x1="482" y1="335" x2="698" y2="335" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<text x="590" y="321" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">Streamable HTTP</text>
+</svg>

@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" role="img">
+<defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="560" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="540" rx="10" fill="#1c2330"/>
+<text x="500.0" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">Defense in depth: layers around a tool call</text>
+<text x="500.0" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">inner layers are our code (may have bugs); outer layers are enforced by the kernel</text>
+<rect x="60" y="85" width="880" height="455" rx="10" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="74" y="105" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" dominant-baseline="central">🖥️ VM / container: namespaces, cgroups, no network</text>
+<text x="926" y="105" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="end" dominant-baseline="central">kernel</text>
+<rect x="105" y="127" width="790" height="371" rx="10" fill="#2a1d3f" stroke="#bc8cff" stroke-width="2"/>
+<text x="119" y="147" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" dominant-baseline="central">🧱 seccomp, Landlock: syscall and file rules</text>
+<text x="881" y="147" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="end" dominant-baseline="central">kernel</text>
+<rect x="150" y="169" width="700" height="287" rx="10" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="164" y="189" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" dominant-baseline="central">📏 rlimits, timeouts, process groups</text>
+<text x="836" y="189" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="end" dominant-baseline="central">kernel, set by harness</text>
+<rect x="195" y="211" width="610" height="203" rx="10" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="209" y="231" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" dominant-baseline="central">📂 workspace: chdir, openat2(RESOLVE_BENEATH)</text>
+<text x="791" y="231" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="end" dominant-baseline="central">kernel, asked by harness</text>
+<rect x="240" y="253" width="520" height="119" rx="10" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="254" y="273" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="start" dominant-baseline="central">✋ allowlist, path checks, hooks, human approval</text>
+<text x="746" y="273" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="end" dominant-baseline="central">harness code</text>
+<rect x="400" y="300" width="200" height="50" rx="6" fill="#3d1518" stroke="#f85149" stroke-width="2"/>
+<text x="500.0" y="325.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🤖 the tool call</text>
+</svg>

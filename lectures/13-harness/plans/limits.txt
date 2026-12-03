@@ -1,0 +1,4 @@
+# Tools that eat the machine.
+../spin
+../hog
+DONE the limits held

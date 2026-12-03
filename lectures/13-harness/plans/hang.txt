@@ -1,0 +1,5 @@
+# Tools that never finish.
+sleep 100
+# sh exits at once, but its background child keeps our pipe open: no EOF!
+sh -c "sleep 100 & echo started"
+DONE gave up waiting

@@ -1,0 +1,8 @@
+[package]
+name = "harness-demo"
+version = "0.1.0"
+edition = "2021"
+
+# std gives us spawn/pipes/process groups; nix adds setrlimit and killpg.
+[dependencies]
+nix = { version = "0.29", features = ["signal", "process", "resource"] }

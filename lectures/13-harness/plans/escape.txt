@@ -1,0 +1,7 @@
+# Tools that wander outside the workspace (or are not tools at all).
+cat /etc/passwd
+cat ../../../etc/passwd
+cat link_to_etc/hostname
+python3 -c "print('hi')"
+ls; rm -rf ~
+DONE nothing escaped
