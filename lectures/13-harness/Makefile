@@ -23,7 +23,10 @@ workspace:
 test: all
 	./test.sh
 
+test-py:
+	py/test.sh
+
 clean:
 	rm -rf $(PROGS) workspace ws transcript.jsonl
 
-.PHONY: all test clean workspace
+.PHONY: all test test-py clean workspace

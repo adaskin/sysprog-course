@@ -9,7 +9,7 @@
 <text x="135.0" y="230.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">an LLM behind an API</text>
 <text x="135.0" y="249.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">text in, text out</text>
 <rect x="290" y="90" width="400" height="345" rx="10" fill="none" stroke="#58a6ff" stroke-width="2" stroke-dasharray="4,4"/>
-<text x="490" y="108" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#58a6ff" text-anchor="middle" dominant-baseline="central">🧰 Harness (our C program)</text>
+<text x="490" y="108" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#58a6ff" text-anchor="middle" dominant-baseline="central">🧰 Harness (a normal program: C, Python, Rust...)</text>
 <rect x="330" y="128" width="320" height="48" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
 <text x="490.0" y="143.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📝 parse</text>
 <text x="490.0" y="161.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">text → argv, no shell</text>
