@@ -6,7 +6,7 @@ real Claude Messages API, so the real `anthropic` SDK talks to it.
 ## 🐍 Python: a small agent harness (`py/`)
 
 ```bash
-pip install anthropic
+pip install anthropic          # optional: pip install mcp   (for mcp_server.py)
 cd py
 python3 fake_llm_server.py &                                  # the fake model on :8765
 python3 chat.py   --base-url http://127.0.0.1:8765            # chat: 1 call, no tools
@@ -15,6 +15,7 @@ python3 agent.py  --base-url http://127.0.0.1:8765 --sandbox bwrap    # or unsha
 python3 agent.py  --base-url http://127.0.0.1:8765 --hook hooks/deny_rm.py
 python3 agent.py  --base-url http://127.0.0.1:8765 --system "plugin demo" \
                   --plugins plugins --server "python3 tool_server.py"
+python3 mcp_client.py python3 mcp_server.py                   # MCP on the wire: → sent, ← received
 python3 swarm.py  --base-url http://127.0.0.1:8765 --workers 8      # or --workers 1, --single
 python3 bench_sandboxes.py                                    # start-up cost of each sandbox
 ./test.sh                                                     # all of the above, checked
@@ -28,7 +29,9 @@ Real runs cost money.
 | `chat.py` | one request, one answer |
 | `agent.py` | the loop, tools, sandbox prefixes, limits, timeouts, hooks, plugins, metrics, transcript |
 | `fake_llm_server.py` | an LLM API is just HTTP + JSON; the model is stateless |
-| `tool_server.py` | an MCP-style tool server: JSON-RPC over stdin/stdout |
+| `mcp_client.py` | an MCP client written by hand: a child process, two pipes, JSON lines, a deadline, the 2026-07-28 protocol with a fallback for old servers (`MCP_TRACE=1` shows the traffic) |
+| `tool_server.py` | an MCP server written by hand (tools only) |
+| `mcp_server.py` | the same server with the official SDK: tools, a resource and a prompt |
 | `plugins/word_count.py` | an in-process plugin (with a deliberate bug) |
 | `hooks/deny_rm.py` | a pre-tool hook: exit 2 blocks the call |
 | `swarm.py` | orchestrator-worker with a thread pool; compare with `--single` |

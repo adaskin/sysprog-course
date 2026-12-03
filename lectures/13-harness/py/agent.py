@@ -9,7 +9,7 @@ The seven parts of a harness, all in one file:
   1. loop         run_agent()           4. context   AGENTS.md, output truncation
   2. LLM client   anthropic SDK         5. safety    sandbox, limits, timeouts, hooks
   3. tools        @tool registry        6. sub-agents  see swarm.py
-                                        7. plugins   plugins/*.py, --server (MCP-style)
+                                        7. plugins   plugins/*.py, --server (MCP)
 """
 import argparse
 import importlib.util
@@ -24,6 +24,8 @@ import sys
 import time
 
 import anthropic
+
+from mcp_client import McpClient      # our hand-written MCP client (no SDK)
 
 MODEL = "claude-opus-5-5"
 TOOL_TIMEOUT = 10          # seconds per tool call
@@ -173,39 +175,22 @@ def load_plugins(folder):
         module.setup(register)
 
 
-class ToolServer:
-    """Out-of-process plugins: a child process speaking JSON-RPC over stdin/stdout,
-    like an MCP server over stdio (lecture 9: two pipes + line framing)."""
+def connect_mcp_server(command):
+    """Out-of-process plugins: an MCP server is a child process with two pipes
+    (lecture 9). McpClient (mcp_client.py) speaks the protocol; here we only
+    register each of the server's tools as one of ours."""
+    server = McpClient(command)
+    for t in server.list_tools():
+        if t["name"] in TOOLS:      # two servers may both have "search": real harnesses add
+            print("⚠️  %s: name clash, the new tool replaces the old one" % t["name"])  # a prefix
+        schema = t.get("inputSchema", {})
+        register(t["name"], t.get("description", ""), schema.get("properties", {}),
+                 schema.get("required", []), mcp_caller(server, t["name"]))
+    return server
 
-    def __init__(self, command):
-        self.p = subprocess.Popen(command, shell=True, stdin=subprocess.PIPE,
-                                  stdout=subprocess.PIPE, text=True, bufsize=1)
-        self.next_id = 0
-        self.request("initialize", {"protocolVersion": "2025-06-18", "capabilities": {},
-                                    "clientInfo": {"name": "agent.py", "version": "0.1"}})
-        self.notify("notifications/initialized")
-        for t in self.request("tools/list")["tools"]:
-            register(t["name"], t["description"], t["inputSchema"].get("properties", {}),
-                     t["inputSchema"].get("required", []), self.caller(t["name"]))
 
-    def notify(self, method, params=None):
-        self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "method": method,
-                                       "params": params or {}}) + "\n")
-
-    def request(self, method, params=None):
-        self.next_id += 1
-        self.p.stdin.write(json.dumps({"jsonrpc": "2.0", "id": self.next_id,
-                                       "method": method, "params": params or {}}) + "\n")
-        reply = json.loads(self.p.stdout.readline())     # one JSON object per line
-        if "error" in reply:
-            raise RuntimeError(reply["error"]["message"])
-        return reply["result"]
-
-    def caller(self, name):
-        def fn(**args):
-            result = self.request("tools/call", {"name": name, "arguments": args})
-            return "\n".join(c["text"] for c in result["content"] if c["type"] == "text")
-        return fn
+def mcp_caller(server, name):
+    return lambda **args: server.call_tool(name, args)
 
 
 # ------------------------------------------------------------- 1. the loop
@@ -286,7 +271,7 @@ def main():
     ap.add_argument("--hook", help="pre-tool hook program (JSON on stdin, exit 2 = block)")
     ap.add_argument("--plugins", help="folder with in-process plugins, e.g. plugins")
     ap.add_argument("--server", action="append", default=[],
-                    help="command that starts an MCP-style tool server")
+                    help="command that starts an MCP server, e.g. 'python3 mcp_server.py'")
     ap.add_argument("--system", default="You are a coding agent working in a C project.")
     args = ap.parse_args()
 
@@ -297,8 +282,7 @@ def main():
     SANDBOX, HOOK = args.sandbox, args.hook
     if args.plugins:
         load_plugins(args.plugins)
-    for command in args.server:
-        ToolServer(command)
+    servers = [connect_mcp_server(command) for command in args.server]
 
     # 4. context: project instructions go into the system prompt (a "guide")
     system = args.system
@@ -312,6 +296,8 @@ def main():
     with open("transcript.jsonl", "a") as log:                   # O_APPEND
         answer = run_agent(make_client(args.base_url), system, args.task, metrics, log)
     total = time.time() - t0
+    for server in servers:
+        server.close()                       # EOF on its stdin, then SIGTERM, SIGKILL
     print("✅", answer)
     print("📊 %d model calls | tokens: %d in + %d out | ~$%.4f | time: %.2f s "
           "(model %.2f s, tools %.2f s)" % (metrics.steps, metrics.input_tokens,
