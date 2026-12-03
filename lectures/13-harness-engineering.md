@@ -1,5 +1,5 @@
 ---
-title: "Harness Engineering: Running Untrusted Tools Safely"
+title: "Lecture 13: Harness Engineering"
 author: "Ammar Daskin"
 marp: true
 paginate: true
@@ -8,52 +8,213 @@ theme: default
 class: invert
 ---
 
-# 🧰 Harness Engineering
+# 🧰 Lecture 13: Harness Engineering
 
-## Running an agent's tools without losing the machine
+## From system calls to real-world AI agents
 
-📂 All code for this lecture is in [`13-harness/`](13-harness/):
-`make && make workspace && ./test.sh` builds and checks every example.
-🦀 Rust is in [`13-harness/rust/`](13-harness/rust/) (`cargo run --bin run_tool -- sleep 100`),
-and there is one small 🟨 Node.js version in [`13-harness/js/`](13-harness/js/).
+📂 Code: [`13-harness/`](13-harness/), where `make && make workspace && ./test.sh` builds and checks every example.
+🦀 Rust: [`13-harness/rust/`](13-harness/rust/). 🟨 Node.js: [`13-harness/js/`](13-harness/js/).
 
 ---
 
-# 🗺️ Where We Are
+# 🗺️ Today's Plan
 
-Today we use **almost every week of the course at once**:
+| Part | Question | |
+|------|----------|---|
+| 1️⃣ | **What** is a harness, and why do people talk about "harness engineering"? | concepts |
+| 2️⃣ | **Which** harnesses exist today (2026), and what do they share? | landscape |
+| 3️⃣ | **How** is a harness built? What are its parts? | architecture |
+| 4️⃣ | **Build one** in C with what we learned in lectures 1-12 | system programming 🛠️ |
 
-| Week | What we learned | Today it becomes... |
-|------|-----------------|---------------------|
-| 4-5 | `fork`, `exec`, `wait`, exit status | running a tool call |
-| 4-5 | `dup2`, redirection, atomic `rename` | capturing output, saving state |
-| 9 | pipes | the channel between harness and tool |
-| 10 | `poll`, sockets | timeouts, talking to the model / tool servers |
-| 11 | signals, `kill`, process groups | cancelling a tool (and its children!) |
-| 12 | file system calls: `open`, `openat`, links | keeping tools inside a workspace |
-| **new** | `setrlimit`, `openat2`, namespaces | limits and sandboxes |
+🎯 Learning outcome 13: *apply system-programming concepts to modern application domains (AI-infrastructure-style systems).*
+
+This is still a **system programming** lecture: no machine learning, no model training. We look at the program **around** the model.
 
 ---
 
-# 🎬 Cold Open: What Can an LLM Actually *Do*?
+# 1️⃣ Part 1: What Is a Harness?
 
-An LLM is a function: **text in → text out.** That's all.
+---
 
+# 🤔 Two Experiments
+
+**Experiment A:** open a chatbot in the browser and type
+
+```text
+My C program segfaults. Here is main.c. Fix it.
 ```
-"Fix the failing test in parser.c"   ──▶  🧠  ──▶   "run: make test"
+
+You get **text**: an explanation and maybe a code block. You copy, paste, compile, try again. 🔁
+
+**Experiment B:** in a terminal, run a *coding agent* in the same folder and type the same sentence.
+
+```text
+● Bash(gcc -g -Wall main.c -o main && ./main)   → Segmentation fault
+● Bash(valgrind ./main)                          → Invalid read of size 4 at main.c:42
+● Edit(main.c)                                   → fix off-by-one in the loop
+● Bash(gcc -g -Wall main.c -o main && ./main)   → OK
 ```
 
-It cannot open a file. It cannot run `make`. It has no PID.
+😮 It compiled, ran `valgrind`, edited the file and checked the fix. **Same model.** What is different?
 
-😮 So who ran `make test`?
+---
+
+# 🧠 What a Model Is (and Is Not)
+
+A large language model (LLM) is a **function**: text in → text out.
+
+- 🚫 It cannot open a file, run `gcc`, or use the network. It has no PID.
+- 🚫 It does **not remember** anything between calls. Every call is new.
+- ✅ It can **write text that describes an action**: "please run `gcc -Wall main.c`".
+
+Under the hood, every turn is one HTTPS request ([lecture 10](10b-socket-programming.md) sockets!):
+
+```json
+POST /v1/messages
+{ "model": "...",
+  "system": "You are a coding agent. You can use these tools: ...",
+  "messages": [ {"role": "user", "content": "My C program segfaults..."},
+                {"role": "assistant", "content": "<tool call: bash gcc ...>"},
+                {"role": "user", "content": "<tool result: Segmentation fault>"} ] }
+```
+
+🔑 The **whole conversation is sent again every time**. Someone must store it, run the tools, and build the next request.
+
+---
+
+# 🐴 Agent = Model + Harness
+
+A **harness** is the equipment that lets you use the power of a horse safely:
+it connects the horse to the cart and lets the driver steer and stop it.
 
 > **Agent = Model + Harness**
 >
-> The **harness** is every piece of code around the model: the loop, the
-> tools, the limits, the logs. It turns the model's text into system calls.
+> "If you're not the model, you're the harness."
+> "A harness is every piece of code, configuration, and execution logic that isn't the model itself."
+> (V. Trivedy, LangChain blog, March 2026)
 
-"Harness engineering" is the recent (2025-26) name for designing that code
-well. A lot of it is **system programming**. 🎯
+The harness:
+
+- 🔁 runs the **loop**: ask the model → do what it asks → show it the result → ask again
+- 🛠️ owns the **tools** (run a command, read/edit a file, search, fetch a web page)
+- 🧠 manages **memory**: what goes into the next request, what is saved to disk
+- 🛡️ enforces **limits**: what may run, for how long, on which files
+
+**Harness engineering** = the discipline of designing (and improving) this runtime.
+The term became popular in early 2026. "Prompt engineering" was about the words; harness engineering is about **the program around the model**.
+
+---
+
+# 📈 Why Engineers Care: Same Model, Different Results
+
+- A harness can make the **same model** much better or worse at a task.
+  - LangChain reports moving their coding agent from **top 30 to top 5** on the Terminal-Bench 2.0 benchmark by changing **only the harness**.
+- Companies now compete on harnesses: the model vendors ship their own (Claude Code, Codex, Gemini CLI), and so do open-source projects.
+- And the harness is where things **go wrong** in real life:
+  - an agent deletes the wrong folder 🗑️
+  - an agent runs a command it read in a web page (prompt injection) 💉
+  - an agent loops for hours and burns money 💸
+  - a test that never ends blocks everything ⏳
+
+👉 None of these are machine-learning problems. They are **process, file, and resource** problems: our course.
+
+---
+
+# 🧭 Guides and Sensors
+
+Birgitta Böckeler (Thoughtworks, *martinfowler.com*, April 2026) splits the controls a harness gives us into two kinds:
+
+| | 🧭 **Guides** (feedforward) | 📡 **Sensors** (feedback) |
+|---|---|---|
+| When | **before** the agent acts | **after** the agent acts |
+| Goal | steer it, so it gets it right the first time | observe, so it can correct itself |
+| Examples | instruction files (`AGENTS.md`), coding rules, tool descriptions, skills | compiler errors, tests, linters, hooks, a review agent |
+
+And a second split:
+
+- ⚙️ **Computational** controls: deterministic and fast, run by the CPU: `gcc -Wall`, `make test`, `valgrind`, a linter.
+- 🧠 **Inferential** controls: another model judges the result ("LLM as judge"): slower, costs money, not deterministic.
+
+💡 Every tool you learned in lectures 1-3 (**gcc warnings, GDB, Valgrind, sanitizers**) is a perfect **sensor** for an agent. A good error message is a gift to an agent.
+
+---
+
+# 🖥️ A System Programmer's View: the Harness Is an OS for the Model
+
+Andrej Karpathy's "LLM OS" analogy, extended with what we learned:
+
+| Operating system | Agent harness |
+|------------------|---------------|
+| 🧮 CPU executes instructions | 🧠 model "executes" the next step |
+| 🧾 RAM: small, fast, lost on power off | 📜 **context window**: limited tokens, lost after the session |
+| 💾 disk: big, slow, persistent | 📂 files: `AGENTS.md`, memory files, transcripts |
+| ☎️ system call | 🛠️ **tool call** |
+| 🛡️ kernel checks permissions | ✋ harness checks policy, asks the user |
+| 👪 processes, `fork` | 👥 **sub-agents** with their own context |
+| 🔌 device drivers | 🔌 tool servers (MCP) |
+| 🧱 user/kernel mode, `rlimit`, namespaces | 🧱 sandbox, limits, permission modes |
+
+The model is the **new** part. Almost everything around it is **old, well-understood system programming**.
+
+---
+
+# 2️⃣ Part 2: Harnesses in 2026
+
+---
+
+# 🧰 Popular Harnesses (snapshot: December 2026)
+
+| Harness | From | Open source? | Notable design choice |
+|---------|------|:---:|-----------------------|
+| **Claude Code** | Anthropic | ❌ | terminal, IDE, web; hooks, sub-agents, skills, MCP; optional OS sandbox |
+| **Codex CLI** | OpenAI | ✅ (Rust) | OS sandbox **on by default** (Linux namespaces / Landlock + seccomp, macOS Seatbelt) |
+| **Gemini CLI** | Google | ✅ (TypeScript) | optional sandbox: containers (Docker/Podman) or macOS Seatbelt |
+| **GitHub Copilot**, **Cursor** | GitHub, Cursor | ❌ | agent inside the editor / CLI / cloud |
+| **OpenCode** | open-source community | ✅ | client/server design, many model providers, permission rules |
+| **Aider** | P. Gauthier | ✅ (Python) | one **git commit per edit**, lint + test feedback |
+| **OpenHands** | All Hands AI | ✅ | every conversation in a **Docker** sandbox |
+| **goose** | Linux Foundation (AAIF) | ✅ (Rust) | MCP-first: every capability is a tool server |
+| **Pi** | M. Zechner | ✅ | minimal: **4 tools** (read, write, edit, bash) |
+| **mini-SWE-agent** | research | ✅ | about **100 lines**, a single `bash` tool |
+
+⚠️ This field changes **every month**: names, owners and features will be different next year. The **architecture** below changes much more slowly.
+
+---
+
+# 🔌 Shared Standards (Everyone Uses Files and Pipes)
+
+| Standard | What it is | System programming view |
+|----------|------------|-------------------------|
+| **MCP** (Model Context Protocol) | a standard way to plug **tool servers** into any harness | JSON-RPC messages over a child's **stdin/stdout pipes**, or over **HTTP** (sockets) |
+| **`AGENTS.md`** | a Markdown file in your repo: "how to build, test, code style" | a **file** the harness reads at start (like `.bashrc`) |
+| **Agent Skills** (`SKILL.md`) | a folder of instructions + scripts, loaded **only when needed** | files + `exec` of scripts, lazy loading |
+| **ACP** (Agent Client Protocol) | lets an editor talk to any agent | JSON-RPC over pipes |
+
+- MCP (from Anthropic), `AGENTS.md` (from OpenAI) and goose (from Block) were given to the **Linux Foundation's Agentic AI Foundation**: they are becoming shared infrastructure, like POSIX.
+- 🔑 Notice: no magic. **Files, processes, pipes, sockets, JSON lines.**
+
+---
+
+# 🔎 What a Source-Code Study Found
+
+Barbaste et al. (2026) read the source of **11 harnesses** (Claude Code, Codex CLI, Gemini CLI, OpenHands, Aider, OpenCode, Pi, mini-SWE-agent, ...). Some findings:
+
+- 🔍 **None** use vector databases / embeddings to search code. They use **`ripgrep`, `glob`, tree-sitter, and Markdown files**. (`grep` won! 🎉)
+- 🧩 **None** import a general "agent framework". They are hand-written programs (Python, TypeScript, Rust).
+- 🧪 mini-SWE-agent implements a complete harness in **about 100 lines**.
+- 🧱 Sandboxing is very different from tool to tool:
+
+| Harness | Isolation of tool commands |
+|---------|-----------------------------|
+| Codex CLI | on by default: Linux namespaces (bubblewrap) or Landlock + seccomp; Seatbelt on macOS |
+| Claude Code | opt-in OS sandbox (bubblewrap / Seatbelt), git worktrees |
+| Gemini CLI | selectable: containers (Docker/Podman, ...) or Seatbelt |
+| OpenHands | Docker containers |
+| Aider, OpenCode | no OS sandbox: permission rules / user approval only |
+
+---
+
+# 3️⃣ Part 3: Inside a Harness
 
 ---
 
@@ -62,13 +223,179 @@ well. A lot of it is **system programming**. 🎯
 ![w:960](images/w13-agent-loop.svg)
 
 - The model **proposes**. The harness **decides and does**.
-- Everything that touches the OS is in the blue box: that's our C program.
-- The same loop runs in coding agents, autograders, CI runners, and the
-  "worker supervisor" you may write for your project.
+- This loop is the "while loop" at the heart of every agent. The simplest version is ~10 lines; production versions add streaming, parallel tool calls, retries, and stop conditions.
 
 ---
 
-# 🧅 What Lives in a Harness?
+# 🏗️ The Seven Subsystems
+
+![w:960](images/w13-harness-architecture.svg)
+
+Barbaste et al. (2026) find the same **seven subsystems** in every harness they studied. Small harnesses have tiny versions; big ones have huge versions.
+
+---
+
+# 🏗️ The Seven Subsystems: Jobs and Design Choices
+
+| # | Subsystem | Its job | Small ↔ big examples | Course link |
+|---|-----------|---------|----------------------|-------------|
+| 1 | 🔁 **Agent loop** | alternate model calls and actions, decide when to stop | `while` loop ↔ event-sourced, async | event loops ([11](11signals.md)) |
+| 2 | 🌐 **LLM integration** | build the request, stream the answer, retry, cache | one HTTP call ↔ 20+ providers | sockets ([10b](10b-socket-programming.md)) |
+| 3 | 🛠️ **Tools** | define and run actions (bash, read, edit, search, web) | 1 tool (`bash`) ↔ dozens of typed tools | `fork`/`exec` ([4-5](4-5processes-management.md)) |
+| 4 | 🧠 **Context & memory** | fit the conversation in the window, save knowledge | keep everything ↔ compaction, memory files | memory management ([6](6memory-management.md)) |
+| 5 | 🛡️ **Safety & permissions** | what may run, what needs approval, isolation | step limit ↔ policy rules + OS sandbox | limits, namespaces (today) |
+| 6 | 👥 **Orchestration** | start and coordinate sub-agents | single agent ↔ recursive sub-agents | processes, threads ([7a](7a-threads-intro.md), [8a](8a-synchronization.md)) |
+| 7 | 🧩 **Extensibility** | hooks, skills, plugins, MCP servers | none ↔ everything is a plugin | IPC ([9](9vm-ipc.md)), linking ([1](1intro.md)) |
+
+Plus an **interface** (terminal UI, IDE, web) and a **session store** (transcripts on disk).
+
+---
+
+# 🎬 One Turn, Step by Step
+
+```mermaid
+sequenceDiagram
+    participant U as 👩‍💻 User
+    participant H as 🧰 Harness
+    participant M as 🧠 Model API
+    participant S as 🧱 Sandbox (child process)
+    U->>H: "make the tests pass"
+    H->>H: build request: system prompt + AGENTS.md + tool list + history
+    H->>M: HTTPS POST (whole conversation)
+    M-->>H: tool call: bash "make test"
+    H->>H: policy check, PreToolUse hook
+    H->>S: fork + exec (limits, timeout)
+    S-->>H: output (truncated) + exit status 2
+    H->>M: HTTPS POST (history + tool result)
+    M-->>H: tool call: edit parser.c
+    H->>H: apply edit, PostToolUse hook runs gcc -Wall
+    H->>M: HTTPS POST (history + "edit ok, no warnings")
+    M-->>H: final text: "Fixed the off-by-one in parser.c"
+    H-->>U: show answer, save transcript
+```
+
+---
+
+# 🛠️ How Does the Model "Call" a Tool?
+
+The harness **describes** each tool to the model with a name, a text description and a JSON Schema:
+
+```json
+{ "name": "bash",
+  "description": "Run a shell command in the project folder. Times out after 120 s.",
+  "input_schema": { "type": "object",
+                    "properties": { "command": { "type": "string" } },
+                    "required": ["command"] } }
+```
+
+The model answers with **structured text** asking for a call:
+
+```json
+{ "type": "tool_use", "name": "bash", "input": { "command": "make test" } }
+```
+
+- The model **never runs anything**. The harness parses this JSON and decides.
+- ⚠️ `"command"` is a **string for a shell**. Remember the injection from [lecture 4-5](4-5processes-management.md)? Real harnesses parse the command (some use a real shell parser such as tree-sitter-bash) before checking their rules. We will see why in Part 4.
+- The tool's **description is a guide**: "times out after 120 s" steers the model before it acts.
+
+---
+
+# 🧠 Context Management Is Memory Management
+
+The context window is like **RAM**: limited, and everything the model "knows" right now must fit in it. Long sessions overflow it.
+
+| Technique | What it does | You saw it in... |
+|-----------|--------------|------------------|
+| ✂️ truncate tool output | keep head (and tail) of a 50 MB log | buffers ([4-5](4-5processes-management.md)) |
+| 💾 offload to files | write the full output to a file, show the model a path | swapping / paging ([9](9vm-ipc.md)) |
+| 🗜️ **compaction** | summarize old turns, drop the details | compaction / GC in allocators ([6](6memory-management.md)) |
+| 📄 memory files | `AGENTS.md`, notes the agent writes for the next session | persistent storage |
+| 📚 skills, on demand | load instructions only when the task needs them | demand paging, lazy loading |
+| 👥 sub-agents | a child gets a **fresh** context, returns only a summary | separate address space ([4-5](4-5processes-management.md)) |
+
+---
+
+# 🛡️ Permission Modes: Who Says "Yes"?
+
+| Mode | How it works | Problem |
+|------|--------------|---------|
+| 🙋 ask every time | the user approves each command | **approval fatigue**: people click "yes" without reading |
+| 📋 rules | allow `make test`, deny `rm -rf`, ask for the rest | rules are hard to get right (`sh -c ...`) |
+| 🤖 auto + checker | a classifier or a second model approves | not deterministic |
+| 🧱 sandbox first | run *anything*, but inside an OS sandbox with no network and one writable folder | needs kernel features; some tasks need more access |
+
+Real harnesses combine them: **rules + hooks + an OS sandbox**. The last two are pure system programming, and we build both today.
+
+---
+
+# 👥 Orchestration: Agents That Start Agents
+
+- A **sub-agent** is a new loop with its own context: "search the codebase for X and report back".
+- The parent only sees the **summary**: its own context stays small.
+- Many sub-agents in parallel = a **worker pool** ([lectures 7-8](7b-threads-ii.md)): needs limits on concurrency and money.
+- ⚠️ Two agents editing the same files = a **race condition** on the file system. A common fix is giving each agent its **own copy** of the repo (a `git worktree`): no shared state, no race.
+
+```text
+coordinator agent
+  ├── sub-agent: "find where the parser is tested"   (fresh context)
+  ├── sub-agent: "read the failing test log"         (fresh context)
+  └── sub-agent: "write the fix"                     (own worktree)
+```
+
+Same pattern as [lecture 4-5](4-5processes-management.md): orchestrator = parent, workers = children, results = short reports. 🔁
+
+---
+
+# 🧩 Extensibility: Hooks, Tool Servers, Skills
+
+| Mechanism | What it is | Implemented with |
+|-----------|------------|------------------|
+| 🪝 **hooks** | user programs run at events: before a tool call, after an edit, at the end | `fork`/`exec`, arguments or JSON on stdin, **exit status** decides |
+| 🔌 **MCP servers** | long-running tool providers (database, browser, issue tracker) | child process + **pipes**, or **sockets** |
+| 📚 **skills** | folders with `SKILL.md` + scripts, loaded on demand | files + `exec` |
+| 🧱 **plugins** | bundles of all of the above | directories, config files |
+
+For example, in Claude Code a `PreToolUse` hook that **exits with code 2** blocks the tool call, and its message is shown to the model. The same exit-status protocol we use in Act 6. 🎯
+
+---
+
+# ✅ Design Principles (What the Good Harnesses Agree On)
+
+1. 🔁 **Keep the loop simple.** Complexity goes into tools and checks, not the loop.
+2. 💰 **Budget everything:** steps, wall time, CPU, memory, output bytes, money.
+3. 🧱 **Least privilege + defense in depth:** rules *and* a kernel sandbox.
+4. 🔒 **Fail closed:** if a check crashes or times out, the answer is "no".
+5. 📡 **Fast deterministic sensors first:** compiler, tests, linters ("keep quality left").
+6. 📜 **Log everything:** transcripts for debugging, resuming and evaluation.
+7. 🗣️ **Write for the model:** clear tool descriptions and error messages are guides.
+
+👉 Principles 2, 3, 4 and 6 are system programming. Let's build them.
+
+---
+
+# 4️⃣ Part 4: Build a Harness with What We Know
+
+---
+
+# 🗺️ Where We Are
+
+Today we use **almost every week of the course at once**:
+
+| Lecture | What we learned | In our harness it becomes... |
+|---------|-----------------|------------------------------|
+| [4-5](4-5processes-management.md) | `fork`, `exec`, `wait`, exit status | running a tool call, hooks |
+| [4-5](4-5processes-management.md) | `dup2`, redirection, atomic `rename` | capturing output, saving state |
+| [9](9vm-ipc.md) | pipes | the channel between harness and tool |
+| [10b](10b-socket-programming.md) | `poll`, sockets | timeouts, talking to the model / tool servers |
+| [11](11signals.md) | signals, `kill`, process groups | cancelling a tool (and its children!) |
+| 12 | file system calls: `open`, `openat`, links | keeping tools inside a workspace |
+| **new** | `setrlimit`, `openat2`, namespaces | limits and sandboxes |
+
+We build subsystems 🔁 1 (loop), 🛠️ 3 (tools), 🛡️ 5 (safety), and small parts of 🧠 4 (output limits) and 🧩 7 (hooks). The "model" is a fake, so the code runs **offline**.
+
+---
+
+# 🧅 What Lives in Our Harness?
 
 | Part | Question it answers | System call(s) |
 |------|---------------------|----------------|
@@ -87,7 +414,7 @@ well. A lot of it is **system programming**. 🎯
 
 The "model" is a **text file** (a plan), so everything is offline and repeatable.
 A real harness would send the transcript to an LLM API over HTTPS (a socket,
-week 10) and get the next line back.
+[lecture 10](10b-socket-programming.md)) and get the next line back.
 
 ```text
 # plans/ok.txt
@@ -117,7 +444,7 @@ grade lab 12
 int status = system(model_output);   // fork + exec("/bin/sh", "-c", ...) + wait
 ```
 
-Remember the injection from week 4-5? Now the "user" is a model, and the model
+Remember the injection from [lecture 4-5](4-5processes-management.md)? Now the "user" is a model, and the model
 **reads files written by strangers** (web pages, issues, READMEs...).
 
 ```text
@@ -195,7 +522,7 @@ if the tool is `cat` with no file (reading the keyboard) or `git commit`
 Two fixes:
 
 1. **stdin = `/dev/null`**: a tool that reads input gets EOF at once, it never waits for a human.
-2. **A deadline**: `poll()` on the output pipe with a timeout (week 10).
+2. **A deadline**: `poll()` on the output pipe with a timeout ([lecture 10](10b-socket-programming.md)).
 
 ```c
 long left = lim->timeout_ms - (now_ms() - start);
@@ -233,7 +560,7 @@ sh -c "sleep 100 & echo started"
 ```
 
 - `sleep` **inherited** `sh`'s stdout = the write end of our pipe.
-- EOF comes only when **every** write end is closed (week 9).
+- EOF comes only when **every** write end is closed ([lecture 9](9vm-ipc.md)).
 - So `sh` is dead, but the pipe is alive. 🧟
 
 And `kill(pid, SIGKILL)` does not help: `pid` is `sh`, which is already dead.
@@ -256,7 +583,7 @@ kill(-pid, SIGKILL);    // negative pid = EVERY process in that group
 ```
 
 - Children and grandchildren inherit the group, so `sleep` is in it too. 🎯
-- This is what your shell does for every pipeline: Ctrl-C kills `grep | sort | head` all together (week 11).
+- This is what your shell does for every pipeline: Ctrl-C kills `grep | sort | head` all together ([lecture 11](11signals.md)).
 - Why call `setpgid` in **both** processes? If only the child does it, the parent might `kill(-pid)` before the child has run, and the group does not exist yet.
 - After `waitpid`, we do one more `kill(-pid, SIGKILL)` as a **sweep**, for background children that outlived the leader.
 
@@ -299,7 +626,7 @@ The pipe was made with `pipe2(p, O_CLOEXEC)`: the *next* tool we start will not 
 
 ```c
 setpgid(pid, pid);
-close(p[1]);                 // !!! forget this and EOF never comes (week 5 bug)
+close(p[1]);                 // !!! forget this and EOF never comes (lecture 4-5 bug)
 for (;;) {
     long left = lim->timeout_ms - (now_ms() - start);
     if (left <= 0) { res->timed_out = 1; break; }
@@ -324,7 +651,7 @@ kill(-pid, SIGKILL);                         // sweep
 Our tools are in **their own** process groups. The terminal sends Ctrl-C only
 to the **foreground** group = the harness. The tool never hears it! 😶
 
-So the harness must forward the cancel itself (week 11 rules):
+So the harness must forward the cancel itself ([lecture 11](11signals.md) rules):
 
 ```c
 static volatile sig_atomic_t stop_requested = 0;
@@ -422,7 +749,7 @@ What if the harness simply **stops reading** after 512 bytes, but does not kill 
 The pipe buffer fills up (64 KiB on Linux) and the tool **blocks in `write()`**
 forever. It looks exactly like a hang, and only the timeout saves us.
 Either keep draining (and throw the bytes away) or kill the tool.
-And if we close our read end, the tool's next `write()` gets **`SIGPIPE`** (week 9, week 11).
+And if we close our read end, the tool's next `write()` gets **`SIGPIPE`** (lectures [9](9vm-ipc.md) and [11](11signals.md)).
 
 You can see this in the 🦀 Rust runner: its reader thread stops at the limit,
 so `yes` ends with `killed by SIGPIPE (output flood)`.
@@ -463,7 +790,7 @@ setrlimit(RLIMIT_CPU, &rl);    // in the child, before exec: inherited by the to
 | `RLIMIT_AS` | `malloc`/`mmap` fail (`ENOMEM`) | memory hogs |
 | `RLIMIT_FSIZE` | `SIGXFSZ`, `write` fails `EFBIG` | filling the disk |
 | `RLIMIT_NOFILE` | `open` fails `EMFILE` | fd leaks |
-| `RLIMIT_NPROC` | `fork` fails `EAGAIN` | fork bombs (week 4-5!) |
+| `RLIMIT_NPROC` | `fork` fails `EAGAIN` | fork bombs ([lecture 4-5](4-5processes-management.md)!) |
 | `RLIMIT_CORE` | no core dump bigger than this | core files filling disk |
 
 - `ulimit -a` in your shell shows the same table: `ulimit` is `setrlimit` in a builtin.
@@ -488,7 +815,7 @@ $ ./harness plans/escape.txt
 ```
 
 Step 3 looks innocent: no `/` at the start, no `..`. But `link_to_etc` is a
-**symlink** to `/etc` (last lecture: links are just names that point elsewhere).
+**symlink** to `/etc` (lecture 12: links are just names that point elsewhere).
 A cloned repository can contain such a link. 😈
 
 ---
@@ -521,7 +848,7 @@ tool:    open("data/file")      → /etc/file              😱
 ```
 
 The check and the use are **two separate system calls**. Anything can change
-in between. Same family of bug as the race conditions in week 8, but between
+in between. Same family of bug as the race conditions in [lecture 8](8a-synchronization.md), but between
 processes and the file system.
 
 > 🔑 The fix is never "check faster". The fix is: let the **kernel** check
@@ -604,7 +931,7 @@ static const char *ALLOWED[] = { "ls", "cat", "head", "wc", "grep", "echo",
 # 🪝 Act 6: Hooks — Policy as a Separate Program
 
 A **hook** is a program the harness runs **before** each tool call.
-The protocol is just **exit status** (week 4-5 Act 3!):
+The protocol is just **exit status** ([lecture 4-5](4-5processes-management.md), Act 3!):
 
 ```sh
 #!/bin/sh
@@ -667,7 +994,7 @@ FILE *m = open_memstream(&buf, &len);   /* fprintf the JSON into buf */
 write(tlog, buf, len);
 ```
 
-- `O_APPEND`: the kernel moves to the end and writes in one step, so two harnesses sharing a log never overwrite each other (week 4-5, "two agents, one log").
+- `O_APPEND`: the kernel moves to the end and writes in one step, so two harnesses sharing a log never overwrite each other ([lecture 4-5](4-5processes-management.md), "two agents, one log").
 - JSON strings must be **escaped**: tool output can contain `"`, `\` and newlines.
 - `O_CLOEXEC`: tools must not inherit the transcript fd... or they could write to it!
 
@@ -681,7 +1008,7 @@ Why keep a transcript at all?
 - ▶️ **Resume**: after a crash, feed the transcript back to the model and continue.
 - 🔁 **Replay / test**: run the same plan again and compare (that's our `test.sh`).
 
-For **state** files (a checkpoint, a task list) use the trick from week 4-5:
+For **state** files (a checkpoint, a task list) use the trick from [lecture 4-5](4-5processes-management.md):
 
 ```c
 write(fd_tmp, data, len);
@@ -703,8 +1030,8 @@ flowchart LR
     H -- "HTTP over a TCP socket" --> R["🌍 Remote tool server"]
 ```
 
-- Local server = `fork` + `exec` + **two pipes** + line framing (weeks 5, 9).
-- Remote server = a **socket** + the same framing (week 10).
+- Local server = `fork` + `exec` + **two pipes** + line framing (lectures [4-5](4-5processes-management.md) and [9](9vm-ipc.md)).
+- Remote server = a **socket** + the same framing ([lecture 10](10b-socket-programming.md)).
 - Standard protocols such as MCP (Model Context Protocol) define exactly these two transports.
 - Everything from today still applies: timeouts on each request, killing the server's process group, output limits.
 
@@ -730,7 +1057,7 @@ passed 17, failed 0
 ```
 
 - Autograders, CI runners and **agent evaluations** (run the agent on 500 tasks, count successes) are all harnesses.
-- Running 500 tasks in parallel = a thread pool or a worker pool with a semaphore as the concurrency limit (week 8).
+- Running 500 tasks in parallel = a thread pool or a worker pool with a semaphore as the concurrency limit ([lecture 8](8a-synchronization.md)).
 
 ---
 
@@ -774,8 +1101,15 @@ own process group, deadline, capped output, `waitpid`, sweep. 🔗 Use it, don't
 
 # 📚 References
 
+**Harness engineering**
+
+- V. Trivedy, [The Anatomy of an Agent Harness](https://www.langchain.com/blog/the-anatomy-of-an-agent-harness), LangChain blog, March 2026
+- B. Böckeler, [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html), martinfowler.com, April 2026
+- P. Barbaste et al., [Harness Engineering: Anatomy, Architecture, and Evolution of Coding Agents. A Source-Code Study of Eleven Systems](https://arxiv.org/abs/2609.00006), arXiv, 2026
+- A. Osmani, [Agent Harness Engineering](https://addyosmani.com/blog/agent-harness-engineering/)
+- [Model Context Protocol](https://modelcontextprotocol.io/), [AGENTS.md](https://agents.md/)
+
+**System calls used today**
+
 - `man 2 setrlimit`, `man 2 setpgid`, `man 2 openat2`, `man 2 poll`, `man 2 pidfd_open`, `man 7 namespaces`, `man 7 landlock`, `man 2 seccomp` (all on [man7.org](https://man7.org/linux/man-pages/))
 - Michael Kerrisk, *The Linux Programming Interface*: ch. 34 (process groups), ch. 36 (resource limits)
-- martinfowler.com: [Harness engineering for coding agent users](https://martinfowler.com/articles/harness-engineering.html)
-- Addy Osmani, [Agent Harness Engineering](https://addyosmani.com/blog/agent-harness-engineering/)
-- [Model Context Protocol: transports (stdio and HTTP)](https://modelcontextprotocol.io/)
