@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" width="1000" height="520" role="img">
+<defs><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker></defs>
+<rect width="1000" height="520" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="500" rx="10" fill="#1c2330"/>
+<text x="500" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">Stack smashing: one stack frame of vulnerable()</text>
+<text x="500" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">x86-64, stack grows DOWN, but buf is filled UP (toward higher addresses)</text>
+<text x="240" y="98" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="700" fill="#f0883e" text-anchor="middle" dominant-baseline="central">no protection (-fno-stack-protector)</text>
+<rect x="90" y="120" width="300" height="67" rx="6" fill="#21262d" stroke="#30363d" stroke-width="2"/>
+<text x="240.0" y="153.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">caller (main) frame</text>
+<rect x="90" y="195" width="300" height="67" rx="6" fill="#3d1f1f" stroke="#f85149" stroke-width="2"/>
+<text x="240.0" y="219.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">return address</text>
+<text x="240.0" y="239.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">where ret jumps: 8 bytes</text>
+<rect x="90" y="270" width="300" height="67" rx="6" fill="#2d2a1f" stroke="#d29922" stroke-width="2"/>
+<text x="240.0" y="294.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">saved rbp</text>
+<text x="240.0" y="314.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">8 bytes</text>
+<rect x="90" y="345" width="300" height="67" rx="6" fill="#1f2a3d" stroke="#58a6ff" stroke-width="2"/>
+<text x="240.0" y="369.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">char buf[16]</text>
+<text x="240.0" y="389.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">read() starts writing here</text>
+<text x="760" y="98" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="16" font-weight="700" fill="#3fb950" text-anchor="middle" dominant-baseline="central">with -fstack-protector (the default)</text>
+<rect x="610" y="120" width="300" height="54" rx="6" fill="#21262d" stroke="#30363d" stroke-width="2"/>
+<text x="760.0" y="147.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">caller (main) frame</text>
+<rect x="610" y="182" width="300" height="54" rx="6" fill="#3d1f1f" stroke="#f85149" stroke-width="2"/>
+<text x="760.0" y="200.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">return address</text>
+<text x="760.0" y="220.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">where ret jumps: 8 bytes</text>
+<rect x="610" y="244" width="300" height="54" rx="6" fill="#2d2a1f" stroke="#d29922" stroke-width="2"/>
+<text x="760.0" y="262.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">saved rbp</text>
+<text x="760.0" y="282.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">8 bytes</text>
+<rect x="610" y="306" width="300" height="54" rx="6" fill="#1f3d2a" stroke="#3fb950" stroke-width="2"/>
+<text x="760.0" y="324.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">canary 🐤</text>
+<text x="760.0" y="344.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">random value, checked before ret</text>
+<rect x="610" y="368" width="300" height="54" rx="6" fill="#1f2a3d" stroke="#58a6ff" stroke-width="2"/>
+<text x="760.0" y="386.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">char buf[16]</text>
+<text x="760.0" y="406.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">read() starts writing here</text>
+<text x="240" y="425" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">lower addresses ↓</text>
+<text x="760" y="435" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">lower addresses ↓</text>
+<text x="240" y="90" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="1" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central"></text>
+<line x1="410" y1="380" x2="410" y2="160" stroke="#f85149" stroke-width="4" marker-end="url(#mr)"/>
+<text x="445" y="270" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#f85149" text-anchor="start" dominant-baseline="central">overflow</text>
+<text x="445" y="290" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#f85149" text-anchor="start" dominant-baseline="central">A A A A …</text>
+<text x="445" y="330" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#e6edf3" text-anchor="start" dominant-baseline="central">→ ret jumps to</text>
+<text x="445" y="348" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#e6edf3" text-anchor="start" dominant-baseline="central">the attacker's address</text>
+<line x1="930" y1="420" x2="930" y2="265" stroke="#f85149" stroke-width="4" marker-end="url(#mr)"/>
+<text x="760" y="470" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">canary changed → __stack_chk_fail() → abort:</text>
+<text x="760" y="490" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#3fb950" text-anchor="middle" dominant-baseline="central">*** stack smashing detected ***</text>
+</svg>
