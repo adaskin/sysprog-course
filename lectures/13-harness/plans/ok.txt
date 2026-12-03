@@ -1,0 +1,5 @@
+# A well-behaved agent: look around, read, answer.
+ls -la
+cat notes.txt
+wc -l notes.txt
+DONE the workspace has one notes file with 3 lines

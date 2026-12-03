@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" role="img">
+<defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="470" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="450" rx="10" fill="#1c2330"/>
+<text x="500.0" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">Anatomy of one tool call (run_tool.c)</text>
+<text x="500.0" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">the child gets fenced in between fork and exec; the parent watches the clock</text>
+<text x="60" y="110" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#f0883e" text-anchor="start" dominant-baseline="central">👶 child</text>
+<rect x="170" y="90" width="140" height="70" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="240.0" y="116.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">setpgid</text>
+<text x="240.0" y="134.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">own group</text>
+<rect x="330" y="90" width="140" height="70" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="400.0" y="116.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">chdir</text>
+<text x="400.0" y="134.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">workspace</text>
+<line x1="310" y1="125" x2="328" y2="125" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<rect x="490" y="90" width="140" height="70" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="560.0" y="107.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">dup2</text>
+<text x="560.0" y="125.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">stdin=/dev/null</text>
+<text x="560.0" y="143.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">out,err=pipe</text>
+<line x1="470" y1="125" x2="488" y2="125" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<rect x="650" y="90" width="140" height="70" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="720.0" y="116.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">setrlimit</text>
+<text x="720.0" y="134.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">CPU, AS, FSIZE</text>
+<line x1="630" y1="125" x2="648" y2="125" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<rect x="810" y="90" width="140" height="70" rx="6" fill="#3d1518" stroke="#f85149" stroke-width="2"/>
+<text x="880.0" y="116.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">execvp</text>
+<text x="880.0" y="134.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">argv, no shell</text>
+<line x1="790" y1="125" x2="808" y2="125" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<rect x="40" y="200" width="100" height="60" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="90.0" y="230.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🍴 fork</text>
+<line x1="90" y1="198" x2="168" y2="140" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<line x1="90" y1="262" x2="168" y2="330" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<text x="60" y="300" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#58a6ff" text-anchor="start" dominant-baseline="central">🧰 parent</text>
+<rect x="170" y="300" width="140" height="70" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="240.0" y="326.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">setpgid</text>
+<text x="240.0" y="344.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">close write end</text>
+<rect x="330" y="300" width="140" height="70" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="400.0" y="326.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">poll + read</text>
+<text x="400.0" y="344.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">keep first N bytes</text>
+<line x1="310" y1="335" x2="328" y2="335" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<rect x="490" y="300" width="140" height="70" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="560.0" y="326.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">deadline?</text>
+<text x="560.0" y="344.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">flood?  Ctrl-C?</text>
+<line x1="470" y1="335" x2="488" y2="335" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<rect x="650" y="300" width="140" height="70" rx="6" fill="#3d1518" stroke="#f85149" stroke-width="2"/>
+<text x="720.0" y="326.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">kill(-pgid)</text>
+<text x="720.0" y="344.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">SIGKILL the group</text>
+<line x1="630" y1="335" x2="648" y2="335" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<rect x="810" y="300" width="140" height="70" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="880.0" y="326.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">waitpid</text>
+<text x="880.0" y="344.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">exit code / signal</text>
+<line x1="790" y1="335" x2="808" y2="335" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<path d="M820,162 C800,240 480,230 410,298" fill="none" stroke="#3fb950" stroke-width="2" marker-end="url(#mg)"/>
+<text x="640" y="222" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">tool output flows through the pipe</text>
+<text x="500" y="410" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">⚠️ EOF on the pipe ≠ the tool exited:  a background grandchild can hold the write end open</text>
+<text x="500" y="434" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">⚠️ the tool exited ≠ EOF:  so watch BOTH, and always kill the whole group</text>
+</svg>
