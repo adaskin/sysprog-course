@@ -246,12 +246,7 @@ READ of size 2 ...
 ---
 
 # 5️⃣ Modern C++
-
----
-
-# ➕ "C++21"? The Versions
-
-There is **no C++21**. Standards come every 3 years: **C++11, 14, 17, 20, 23**, and **C++26** (finalized in March 2026).
+Standards come every 3 years: **C++11, 14, 17, 20, 23**, and **C++26** (finalized in March 2026).
 
 | Year | Safety features you should use |
 |------|--------------------------------|

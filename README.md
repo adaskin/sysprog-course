@@ -164,7 +164,8 @@ Short Rust comparisons may appear occasionally when useful, but Rust is not a we
 | 12 | Virtual memory and IPC: pipes, FIFOs, `mmap`, shared memory | Shared data loaders or shared embedding/index files |
 | 13 | Networking intro, TCP/UDP, socket programming I | Simple request server or vector-search style service |
 | 14 | Signals, socket programming II, filesystems | Graceful shutdown, health checks, file-based caching |
-| 15 | Final review and project demos | Student project presentations/demos |
+| 15 | Harness Engineering, Security | Modern harnesses, etc |
+| 16 | Final review and project demos | Student project presentations/demos |
 
 ---
 
