@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" role="img">
+<defs><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker></defs>
+<rect width="1000" height="470" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="450" rx="10" fill="#1c2330"/>
+<text x="500" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">Names, inodes and data blocks</text>
+<text x="500" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">after: echo hello &gt; a ; ln a b ; ln -s a s</text>
+<text x="165" y="100" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#f0883e" text-anchor="middle" dominant-baseline="central">📁 directory  (readdir)</text>
+<text x="500" y="100" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#58a6ff" text-anchor="middle" dominant-baseline="central">🗂️ inodes  (stat)</text>
+<text x="835" y="100" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#3fb950" text-anchor="middle" dominant-baseline="central">💾 data blocks  (read)</text>
+<rect x="50" y="120" width="230" height="230" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<rect x="65" y="138" width="200" height="44" rx="4" fill="#2a1f10" stroke="#6e4a1e" stroke-width="1"/>
+<text x="90" y="160" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">"a"</text>
+<text x="200" y="160" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">inode 1234</text>
+<rect x="65" y="203" width="200" height="44" rx="4" fill="#2a1f10" stroke="#6e4a1e" stroke-width="1"/>
+<text x="90" y="225" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">"b"</text>
+<text x="200" y="225" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">inode 1234</text>
+<rect x="65" y="268" width="200" height="44" rx="4" fill="#2a1f10" stroke="#6e4a1e" stroke-width="1"/>
+<text x="90" y="290" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">"s"</text>
+<text x="200" y="290" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">inode 1240</text>
+<rect x="380" y="125" width="240" height="135" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="500" y="148" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">inode 1234</text>
+<text x="500" y="175" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">type: regular file</text>
+<text x="500" y="200" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">links: 2   size: 6</text>
+<text x="500" y="225" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">mode: 0644   uid, gid</text>
+<text x="500" y="248" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">times · block pointers</text>
+<rect x="380" y="280" width="240" height="90" rx="6" fill="#2a1d45" stroke="#bc8cff" stroke-width="2"/>
+<text x="500" y="302" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">inode 1240</text>
+<text x="500" y="328" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">type: symbolic link</text>
+<text x="500" y="352" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">links: 1   size: 1</text>
+<rect x="720" y="160" width="230" height="60" rx="6" fill="#12301a" stroke="#3fb950" stroke-width="2"/>
+<text x="835" y="190" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">"hello\n"</text>
+<rect x="720" y="295" width="230" height="60" rx="6" fill="#2a1d45" stroke="#bc8cff" stroke-width="2"/>
+<text x="835" y="325" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">path text: "a"</text>
+<path d="M265,160 L378,180" stroke="#58a6ff" stroke-width="2.5" fill="none" marker-end="url(#mb)"/>
+<path d="M265,225 L378,200" stroke="#58a6ff" stroke-width="2.5" fill="none" marker-end="url(#mb)"/>
+<path d="M265,290 L378,320" stroke="#bc8cff" stroke-width="2.5" fill="none" marker-end="url(#mp)"/>
+<path d="M620,190 L718,190" stroke="#3fb950" stroke-width="2.5" fill="none" marker-end="url(#mg)"/>
+<path d="M620,325 L718,325" stroke="#bc8cff" stroke-width="2.5" fill="none" marker-end="url(#mp)"/>
+<path d="M835,357 C835,420 160,430 105,182" stroke="#f0883e" stroke-width="2" fill="none" stroke-dasharray="7 5" marker-end="url(#mo)"/>
+<text x="520" y="412" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">open("s") reads the text "a" and looks the NAME up again (dangling if "a" is gone)</text>
+<text x="500" y="445" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">ln = a 2nd name for the same inode · unlink = remove a name · data is freed when links = 0 and no fd is open</text>
+</svg>
