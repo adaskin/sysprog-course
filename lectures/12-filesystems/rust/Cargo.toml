@@ -1,0 +1,7 @@
+[package]
+name = "fs-demo"
+version = "0.1.0"
+edition = "2021"
+
+# No dependencies: std::fs and std::os::unix::fs wrap the same syscalls.
+[dependencies]
