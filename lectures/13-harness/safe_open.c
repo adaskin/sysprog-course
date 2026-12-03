@@ -2,15 +2,20 @@
 //
 //   ./safe_open            builds a workspace with an evil symlink and
 //                          compares three ways of opening "inside" it.
+// Linux: the 3rd way is openat2(RESOLVE_BENEATH) (Linux >= 5.6).
+// 🍎 macOS has no openat2; the 3rd way there is O_NOFOLLOW_ANY (macOS 11+),
+//    which refuses symlinks in ANY part of the path, but still allows "..".
 #define _GNU_SOURCE
 #include <errno.h>
 #include <fcntl.h>
-#include <linux/openat2.h>   // struct open_how, RESOLVE_* (Linux >= 5.6)
 #include <stdio.h>
 #include <string.h>
 #include <sys/stat.h>
-#include <sys/syscall.h>
 #include <unistd.h>
+#ifdef __linux__
+#include <linux/openat2.h>   // struct open_how, RESOLVE_*
+#include <sys/syscall.h>
+#endif
 
 static void report(const char *how, int fd, int bad) {
     if (fd >= 0) {
@@ -24,8 +29,10 @@ static void report(const char *how, int fd, int bad) {
     }
 }
 
+#ifdef __linux__
+#define SAFE_NAME "openat2(RESOLVE_BENEATH)"
 // glibc has no wrapper for openat2 on older systems: call it directly.
-static int openat2_beneath(int dirfd, const char *path) {
+static int safe_openat(int dirfd, const char *path) {
     struct open_how how = {
         .flags   = O_RDONLY,
         .resolve = RESOLVE_BENEATH        // every step must stay under dirfd
@@ -33,6 +40,19 @@ static int openat2_beneath(int dirfd, const char *path) {
     };
     return (int)syscall(SYS_openat2, dirfd, path, &how, sizeof how);
 }
+#elif defined(O_NOFOLLOW_ANY)
+#define SAFE_NAME "openat(O_NOFOLLOW_ANY)"
+static int safe_openat(int dirfd, const char *path) {
+    return openat(dirfd, path, O_RDONLY | O_NOFOLLOW_ANY);
+}
+#else
+#define SAFE_NAME "(no safe open here)"
+static int safe_openat(int dirfd, const char *path) {
+    (void)dirfd; (void)path;
+    errno = ENOSYS;
+    return -1;
+}
+#endif
 
 int main(void) {
     mkdir("ws", 0755);
@@ -53,7 +73,7 @@ int main(void) {
         // 2. O_NOFOLLOW: only refuses a symlink in the LAST component
         report("openat(O_NOFOLLOW)", openat(ws, paths[i], O_RDONLY | O_NOFOLLOW), bad);
         // 3. the kernel checks every step, atomically: no check/use race
-        report("openat2(RESOLVE_BENEATH)", openat2_beneath(ws, paths[i]), bad);
+        report(SAFE_NAME, safe_openat(ws, paths[i]), bad);
     }
     close(ws);
     return 0;

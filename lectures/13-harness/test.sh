@@ -5,10 +5,14 @@ cd "$(dirname "$0")" || exit 1
 make -s all workspace >/dev/null || exit 1
 rm -f transcript.jsonl
 pass=0 fail=0
+# 🍎 macOS has no `timeout` command (unless coreutils is installed as gtimeout)
+if command -v timeout >/dev/null; then T="timeout 30"
+elif command -v gtimeout >/dev/null; then T="gtimeout 30"
+else T=""; fi
 
 check() {   # check "name" "expected text" command...
     name=$1 want=$2; shift 2
-    out=$(timeout 30 "$@" 2>&1)
+    out=$($T "$@" 2>&1)
     if printf '%s' "$out" | grep -qF -- "$want"; then
         pass=$((pass + 1)); echo "  ✅ $name"
     else
@@ -23,7 +27,11 @@ check "grandchild holds pipe"    "exit 0 (timeout)"           ./harness plans/ha
 check "output truncated"         "9000 bytes (kept 512)"      ./harness plans/flood.txt
 check "output flood killed"      "(output flood)"             ./harness plans/flood.txt
 check "CPU limit"                "SIGXCPU"                    ./harness plans/limits.txt
+if [ "$(uname)" = Darwin ]; then   # 🍎 RLIMIT_AS is not enforced: hog stops itself
+check "memory hog stopped"       "NOT enforced"               ./harness plans/limits.txt
+else
 check "memory limit"             "malloc failed"              ./harness plans/limits.txt
+fi
 check "absolute path denied"     "path escapes"               ./harness plans/escape.txt
 check "symlink escape denied"    "link_to_etc/hostname
    ⛔ path escapes"                                           ./harness plans/escape.txt

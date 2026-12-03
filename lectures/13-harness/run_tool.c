@@ -1,6 +1,7 @@
 // run_tool.c: see run_tool.h. Every line here is something from an earlier
 // week: fork/exec/wait (week 4), dup2 + pipes (weeks 5, 9), poll (week 10),
 // kill + process groups (week 11), and setrlimit (new today).
+// Builds on Linux and macOS (🍎 notes mark the differences).
 #define _GNU_SOURCE
 #include "run_tool.h"
 #include <errno.h>
@@ -39,7 +40,9 @@ static void child_setup(char *const argv[], const limits_t *lim, int out_fd) {
     close(devnull);
     close(out_fd);
     set_limit(RLIMIT_CPU, lim->cpu_sec); // 5. resource limits, inherited across exec
-    set_limit(RLIMIT_AS, lim->mem_bytes);
+#ifndef __APPLE__
+    set_limit(RLIMIT_AS, lim->mem_bytes);  // 🍎 macOS accepts RLIMIT_AS but does not enforce it
+#endif
     set_limit(RLIMIT_FSIZE, lim->file_bytes);
     set_limit(RLIMIT_NOFILE, lim->max_fds);
     signal(SIGINT, SIG_DFL);             // 6. undo the harness's own handlers
@@ -55,7 +58,11 @@ int run_tool(char *const argv[], const limits_t *lim, tool_result_t *res) {
     if (!res->out) return -1;
 
     int p[2];
-    if (pipe2(p, O_CLOEXEC) == -1) return -1;    // CLOEXEC: other tools won't inherit it
+    // Linux has pipe2(p, O_CLOEXEC) to do this in one step; 🍎 macOS does not.
+    // CLOEXEC: the NEXT tool we start must not inherit this tool's pipe.
+    if (pipe(p) == -1) return -1;
+    fcntl(p[0], F_SETFD, FD_CLOEXEC);
+    fcntl(p[1], F_SETFD, FD_CLOEXEC);
     long start = now_ms();
     pid_t pid = fork();
     if (pid == -1) { close(p[0]); close(p[1]); return -1; }
@@ -121,13 +128,25 @@ int run_tool(char *const argv[], const limits_t *lim, tool_result_t *res) {
     return 0;
 }
 
+// strsignal() gives "Killed"; we want the name. (glibc has sigabbrev_np, macOS
+// has sys_signame[]; this small table works everywhere.)
+static const char *signame(int sig) {
+    switch (sig) {
+    case SIGKILL: return "SIGKILL";  case SIGTERM: return "SIGTERM";
+    case SIGINT:  return "SIGINT";   case SIGPIPE: return "SIGPIPE";
+    case SIGXCPU: return "SIGXCPU";  case SIGXFSZ: return "SIGXFSZ";
+    case SIGSEGV: return "SIGSEGV";  case SIGABRT: return "SIGABRT";
+    case SIGBUS:  return "SIGBUS";   default:      return "SIG?";
+    }
+}
+
 const char *describe_result(const tool_result_t *r, char *buf, size_t n) {
     const char *why = r->timed_out ? " (timeout)" : r->flooded ? " (output flood)"
                     : r->cancelled ? " (cancelled)" : "";
     if (r->exited)
         snprintf(buf, n, "exit %d%s", r->code, why);
     else if (r->signaled)
-        snprintf(buf, n, "killed by SIG%s%s", sigabbrev_np(r->sig), why);
+        snprintf(buf, n, "killed by %s%s", signame(r->sig), why);
     else
         snprintf(buf, n, "unknown%s", why);
     return buf;

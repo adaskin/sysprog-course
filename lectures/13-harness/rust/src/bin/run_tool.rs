@@ -36,6 +36,7 @@ fn main() -> std::io::Result<()> {
         // unsafe: only async-signal-safe things are allowed here.
         cmd.pre_exec(|| {
             setrlimit(Resource::RLIMIT_CPU, 1, 2)?;
+            #[cfg(not(target_os = "macos"))] // 🍎 macOS does not enforce RLIMIT_AS
             setrlimit(Resource::RLIMIT_AS, 256 << 20, 256 << 20)?;
             Ok(())
         });
