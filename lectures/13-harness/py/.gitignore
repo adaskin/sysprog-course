@@ -2,3 +2,5 @@ workspace/
 swarm_ws/
 transcript.jsonl
 __pycache__/
+audit.jsonl
+guard.jsonl

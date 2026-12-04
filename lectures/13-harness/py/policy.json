@@ -1,0 +1,6 @@
+{
+  "default": "ask",
+  "deny":  ["bash(*curl *)", "bash(*wget *)", "bash(*rm -rf*)", "read_file(*.env)", "read_file(*secret*)"],
+  "ask":   ["write_file(Makefile)"],
+  "allow": ["read_file(*)", "write_file(*)", "bash(ls*)", "bash(make*)", "bash(python3 *)"]
+}

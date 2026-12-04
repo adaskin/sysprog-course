@@ -1,0 +1,6 @@
+guard
+guard.bpf.o
+vmlinux.h
+events.jsonl
+secret.txt
+denied.txt
