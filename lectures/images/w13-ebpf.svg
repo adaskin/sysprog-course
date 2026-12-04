@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" role="img">
+<defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="470" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="450" rx="10" fill="#1c2330"/>
+<text x="500.0" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">How an eBPF program gets into the kernel</text>
+<text x="500.0" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">a small program, checked before it runs, attached to a hook, sharing maps with user space</text>
+<text x="40" y="92" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#58a6ff" text-anchor="start" dominant-baseline="central">👤 user space</text>
+<rect x="40" y="105" width="190" height="64" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="135.0" y="127.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📝 guard.bpf.c</text>
+<text x="135.0" y="146.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">restricted C</text>
+<line x1="232" y1="137" x2="288" y2="137" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<text x="260" y="122" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">clang</text>
+<rect x="290" y="105" width="190" height="64" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="385.0" y="127.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📦 guard.bpf.o</text>
+<text x="385.0" y="146.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">BPF bytecode</text>
+<line x1="482" y1="137" x2="538" y2="137" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<rect x="540" y="105" width="200" height="64" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="640.0" y="127.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🧰 guard.c</text>
+<text x="640.0" y="146.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">loader (libbpf)</text>
+<line x1="30" y1="215" x2="970" y2="215" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5,5"/>
+<text x="40" y="232" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#f0883e" text-anchor="start" dominant-baseline="central">⚙️ kernel</text>
+<line x1="600" y1="171" x2="600" y2="258" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<text x="670" y="230" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">bpf() system call</text>
+<rect x="500" y="260" width="200" height="64" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="600.0" y="282.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">✅ verifier</text>
+<text x="600.0" y="301.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">ends? memory safe?</text>
+<line x1="702" y1="292" x2="758" y2="292" stroke="#3fb950" stroke-width="2" marker-end="url(#mg)"/>
+<rect x="760" y="260" width="200" height="64" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="860.0" y="282.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">⚡ JIT</text>
+<text x="860.0" y="301.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">native machine code</text>
+<rect x="40" y="370" width="170" height="48" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="125.0" y="394.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🪝 tracepoints</text>
+<rect x="226" y="370" width="170" height="48" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="311.0" y="394.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🪝 kprobes, fentry</text>
+<rect x="412" y="370" width="170" height="48" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="497.0" y="394.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🪝 LSM hooks</text>
+<rect x="598" y="370" width="170" height="48" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="683.0" y="394.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🪝 cgroup: connect</text>
+<rect x="784" y="370" width="170" height="48" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="869.0" y="394.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🪝 XDP: packets</text>
+<line x1="860" y1="326" x2="860" y2="350" stroke="#f0883e" stroke-width="2"/>
+<line x1="125" y1="350" x2="871" y2="350" stroke="#f0883e" stroke-width="2"/>
+<line x1="125" y1="350" x2="125" y2="367" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<line x1="311" y1="350" x2="311" y2="367" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<line x1="497" y1="350" x2="497" y2="367" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<line x1="683" y1="350" x2="683" y2="367" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<line x1="869" y1="350" x2="869" y2="367" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<text x="915" y="338" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">attach</text>
+<rect x="40" y="250" width="300" height="80" rx="6" fill="#2a1d3f" stroke="#bc8cff" stroke-width="2"/>
+<text x="190.0" y="271.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🗃️ maps</text>
+<text x="190.0" y="290.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">hash, array, ring buffer</text>
+<text x="190.0" y="309.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">shared by both sides</text>
+<line x1="640" y1="171" x2="342" y2="268" stroke="#bc8cff" stroke-width="2" marker-end="url(#mp)"/>
+<text x="470" y="200" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">read / write</text>
+<text x="500" y="448" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">programs run on every event at the hook: no loop forever, no bad pointer, no crash</text>
+</svg>

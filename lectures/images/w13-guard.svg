@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 470" width="1000" height="470" role="img">
+<defs><marker id="mo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f0883e"/></marker><marker id="mb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/></marker><marker id="mg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#3fb950"/></marker><marker id="mr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#f85149"/></marker><marker id="mp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#bc8cff"/></marker><marker id="mn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#8b949e"/></marker></defs>
+<rect width="1000" height="470" rx="14" fill="#161b22"/>
+<rect x="20" y="10" width="960" height="450" rx="10" fill="#1c2330"/>
+<text x="500.0" y="36" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="20" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">ebpf/guard: who does what</text>
+<text x="500.0" y="62" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="15" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">the policy follows the process, not the command string</text>
+<text x="40" y="92" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#58a6ff" text-anchor="start" dominant-baseline="central">👤 user space</text>
+<rect x="40" y="105" width="200" height="64" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="140.0" y="127.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🛠️ tool process</text>
+<text x="140.0" y="146.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">sh, curl, python3 -c</text>
+<rect x="330" y="105" width="200" height="64" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="430.0" y="127.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🧰 agent.py</text>
+<text x="430.0" y="146.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">the harness</text>
+<rect x="620" y="105" width="200" height="64" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="720.0" y="127.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🛡️ guard.c</text>
+<text x="720.0" y="146.5" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">loader, runs as root</text>
+<line x1="618" y1="137" x2="532" y2="137" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<text x="575" y="122" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">fork, exec</text>
+<line x1="328" y1="137" x2="242" y2="137" stroke="#58a6ff" stroke-width="2" marker-end="url(#mb)"/>
+<text x="285" y="122" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">fork, exec</text>
+<rect x="620" y="185" width="200" height="36" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="720.0" y="203.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📄 guard.jsonl</text>
+<line x1="618" y1="203" x2="500" y2="173" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<line x1="720" y1="171" x2="720" y2="183" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<text x="470" y="205" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">read after</text>
+<text x="470" y="220" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="12" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">each tool call</text>
+<line x1="30" y1="240" x2="970" y2="240" stroke="#8b949e" stroke-width="1.5" stroke-dasharray="5,5"/>
+<text x="40" y="256" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#f0883e" text-anchor="start" dominant-baseline="central">⚙️ kernel</text>
+<rect x="40" y="275" width="220" height="80" rx="6" fill="#3a2a12" stroke="#f0883e" stroke-width="2"/>
+<text x="150.0" y="296.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📂 after openat()</text>
+<text x="150.0" y="315.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">DENY file: SIGKILL</text>
+<text x="150.0" y="334.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">SECRET file: taint</text>
+<rect x="280" y="275" width="220" height="80" rx="6" fill="#3d1518" stroke="#f85149" stroke-width="2"/>
+<text x="390.0" y="296.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🌐 cgroup/connect</text>
+<text x="390.0" y="315.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">tainted?</text>
+<text x="390.0" y="334.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">then EPERM</text>
+<rect x="520" y="275" width="220" height="80" rx="6" fill="#12301c" stroke="#3fb950" stroke-width="2"/>
+<text x="630.0" y="296.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🍴 process fork</text>
+<text x="630.0" y="315.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">child copies the</text>
+<text x="630.0" y="334.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">parent's flags</text>
+<rect x="800" y="275" width="160" height="80" rx="6" fill="#21262d" stroke="#8b949e" stroke-width="2"/>
+<text x="880.0" y="296.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">📨 ring buffer</text>
+<text x="880.0" y="315.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">one event</text>
+<text x="880.0" y="334.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">per decision</text>
+<line x1="120" y1="171" x2="120" y2="273" stroke="#f0883e" stroke-width="2" marker-end="url(#mo)"/>
+<text x="160" y="225" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">open()</text>
+<line x1="200" y1="171" x2="360" y2="273" stroke="#f85149" stroke-width="2" marker-end="url(#mr)"/>
+<text x="300" y="215" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#c9d1d9" text-anchor="middle" dominant-baseline="central">connect()</text>
+<path d="M880,273 C880,200 860,150 822,140" fill="none" stroke="#8b949e" stroke-width="2" marker-end="url(#mn)"/>
+<rect x="40" y="380" width="440" height="50" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="260.0" y="405.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🗃️ procs: pid → WATCHED | TAINTED</text>
+<rect x="500" y="380" width="460" height="50" rx="6" fill="#14304f" stroke="#58a6ff" stroke-width="2"/>
+<text x="730.0" y="405.0" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="14" font-weight="700" fill="#e6edf3" text-anchor="middle" dominant-baseline="central">🗃️ files: (device, inode) → DENY | SECRET</text>
+<text x="500" y="450" font-family="'Helvetica Neue', Helvetica, Arial, 'DejaVu Sans', sans-serif" font-size="13" font-weight="400" fill="#9aa4b2" text-anchor="middle" dominant-baseline="central">guard.c fills "files" and marks the agent WATCHED before it may exec</text>
+</svg>

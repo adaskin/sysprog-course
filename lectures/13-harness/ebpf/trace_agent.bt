@@ -1,0 +1,60 @@
+#!/usr/bin/env bpftrace
+// trace_agent.bt: watch what an agent and all its children DO, from the kernel.
+// The transcript shows what the model SAID; this shows what really happened.
+//
+//   echo $$                              # terminal 1: the shell you will run the agent in
+//   sudo bpftrace trace_agent.bt 1234    # terminal 2: that shell's pid
+//   python3 agent.py ...                 # terminal 1
+//
+// Linux only. Needs root. Nothing to compile: bpftrace turns this into eBPF.
+
+BEGIN
+{
+    @watch[$1] = 1;                       // a map: pid -> 1
+    printf("watching pid %d and every process it starts (Ctrl-C to stop)\n", $1);
+}
+
+// a watched process forks: watch the child too
+tracepoint:sched:sched_process_fork /@watch[args->parent_pid]/
+{
+    @watch[args->child_pid] = 1;
+}
+
+tracepoint:sched:sched_process_exit /@watch[pid]/
+{
+    delete(@watch[pid]);
+}
+
+tracepoint:sched:sched_process_exec /@watch[pid]/       // a successful execve()
+{
+    printf("%6d %-10s exec    %s\n", pid, comm, str(args->filename));
+    if (@agent == 0 && (comm == "python3" || comm == "python")) {
+        @agent = pid;      // the first Python is the harness: skip ITS opens (its modules)
+    }
+}
+
+// what the tools open; skip the noise: libraries, /proc, /dev, ...
+tracepoint:syscalls:sys_enter_openat /@watch[pid] && pid != @agent/
+{
+    $f = str(args->filename);
+    if (strncmp($f, "/usr/", 5) != 0 && strncmp($f, "/lib", 4) != 0 &&
+        strncmp($f, "/proc/", 6) != 0 && strncmp($f, "/dev/", 5) != 0 &&
+        strncmp($f, "/etc/ld.so", 10) != 0 && strncmp($f, "/sys/", 5) != 0) {
+        printf("%6d %-10s open    %s\n", pid, comm, $f);
+    }
+}
+
+tracepoint:syscalls:sys_enter_connect /@watch[pid]/
+{
+    $sa = (struct sockaddr_in *)args->uservaddr;
+    if ($sa->sin_family == 2) {           // AF_INET
+        printf("%6d %-10s connect %s:%d\n", pid, comm, ntop(2, $sa->sin_addr.s_addr),
+               ($sa->sin_port >> 8) | (($sa->sin_port & 0xff) << 8));   // network byte order
+    }
+}
+
+END
+{
+    clear(@watch);
+    clear(@agent);
+}

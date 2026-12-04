@@ -3,15 +3,17 @@
     python3 fake_llm_server.py &                     # offline, free
     python3 agent.py --base-url http://127.0.0.1:8765 "make the tests pass"
     python3 agent.py --sandbox bwrap ...             # or unshare, docker, seatbelt
+    python3 agent.py --policy policy.json ...        # allow / ask / deny rules (--audit: log only)
     python3 agent.py "make the tests pass"           # a real model (needs credentials)
 
 The seven parts of a harness, all in one file:
   1. loop         run_agent()           4. context   AGENTS.md, output truncation
-  2. LLM client   anthropic SDK         5. safety    sandbox, limits, timeouts, hooks
+  2. LLM client   anthropic SDK         5. safety    sandbox, limits, timeouts, hooks, policy
   3. tools        @tool registry        6. sub-agents  see swarm.py
                                         7. plugins   plugins/*.py, --server (MCP)
 """
 import argparse
+import fnmatch
 import importlib.util
 import json
 import os
@@ -36,6 +38,10 @@ HERE = pathlib.Path(__file__).resolve().parent
 WORKSPACE = None           # set in main(): the only folder tools may touch
 SANDBOX = "none"
 HOOK = None
+POLICY = None              # --policy policy.json: allow / ask / deny rules
+AUDIT = False              # --audit: log what the policy would block, block nothing
+GUARD_LOG = None           # --guard-log: events from ebpf/guard (the kernel's side)
+GUARD_POS = 0
 
 # ---------------------------------------------------------------- 3. tools
 TOOLS = {}                 # name -> {"schema": {...}, "fn": callable}
@@ -152,17 +158,74 @@ def run_hook(name, args):
     return r.stderr.strip() or "blocked by hook (exit %d)" % r.returncode
 
 
+# ----------------------------------------------- 5b. policy: allow / ask / deny
+def subject(name, args):
+    """What a rule is matched against: the command for bash, the path for files."""
+    return args.get("command") or args.get("path") or json.dumps(args, sort_keys=True)
+
+
+def decide(name, args):
+    """deny beats ask beats allow (like Claude Code); no match -> the default."""
+    s = subject(name, args)
+    for decision in ("deny", "ask", "allow"):
+        for rule in POLICY.get(decision, []):          # "bash(make *)" or just "bash"
+            tool_name, _, pattern = rule.partition("(")
+            if tool_name == name and fnmatch.fnmatchcase(s, pattern[:-1] or "*"):
+                return decision, rule
+    return POLICY.get("default", "deny"), "default"
+
+
+def check_policy(name, args):
+    """None = go ahead; otherwise the reason the model will see."""
+    if POLICY is None:
+        return None
+    decision, rule = decide(name, args)
+    if decision == "ask":
+        if sys.stdin.isatty():                          # a human is here: ask them
+            answer = input("   ❓ allow %s(%s)? [y/N] " % (name, subject(name, args)))
+            decision = "allow" if answer.strip().lower() == "y" else "deny"
+        else:
+            decision = "deny"                           # nobody to ask: fail closed
+    with open("audit.jsonl", "a") as audit:             # every decision is logged
+        audit.write(json.dumps({"time": round(time.time(), 3), "tool": name,
+                                "subject": subject(name, args), "decision": decision,
+                                "rule": rule, "enforced": not AUDIT}) + "\n")
+    if decision == "allow":
+        return None
+    if AUDIT:
+        print("   📝 audit: the rule %s would block this" % rule)
+        return None
+    return "blocked by policy rule %s. Do not work around it; ask the user." % rule
+
+
+def kernel_feedback():
+    """New events from ebpf/guard, the kernel's side of the policy. The model
+    should know WHY a command failed, not only that it did."""
+    global GUARD_POS
+    if not GUARD_LOG or not os.path.exists(GUARD_LOG):
+        return ""
+    time.sleep(0.1)          # events arrive through a ring buffer: give guard a moment
+    with open(GUARD_LOG) as f:
+        f.seek(GUARD_POS)
+        new = f.read()
+        GUARD_POS = f.tell()
+    return "".join("\n[kernel policy] " + json.loads(line)["why"]
+                   for line in new.splitlines() if line.strip())
+
+
 def call_tool(name, args):
     """Returns (text for the model, is_error)."""
     if name not in TOOLS:
         return "unknown tool " + name, True
-    blocked = run_hook(name, args)
+    blocked = check_policy(name, args) or run_hook(name, args)
     if blocked:
         return blocked, True             # the model sees WHY and can try something else
     try:
-        return str(TOOLS[name]["fn"](**args)), False
+        output, is_error = str(TOOLS[name]["fn"](**args)), False
     except Exception as e:               # a tool error is an observation, not a crash
-        return "%s: %s" % (e.__class__.__name__, e), True
+        output, is_error = "%s: %s" % (e.__class__.__name__, e), True
+    feedback = kernel_feedback()
+    return output + feedback, is_error
 
 
 # ------------------------------------------------------------ 7. plugins
@@ -245,6 +308,9 @@ def run_agent(client, system, task, metrics, log=None, verbose=True):
                 shown = json.dumps(block.input)
                 print("   🛠️  %s(%s)" % (block.name, shown[:70] + ("..." if len(shown) > 70 else "")))
                 print("      %s %s" % ("⛔" if is_error else "👀", output.strip().replace("\n", " | ")[:100]))
+                for line in output.splitlines():
+                    if line.startswith("[kernel policy]"):         # from ebpf/guard
+                        print("      🛡️ ", line[len("[kernel policy] "):])
             results.append({"type": "tool_result", "tool_use_id": block.id,
                             "content": output, "is_error": is_error})
             if log:
@@ -262,13 +328,16 @@ def make_client(base_url):
 
 
 def main():
-    global WORKSPACE, SANDBOX, HOOK
+    global WORKSPACE, SANDBOX, HOOK, POLICY, AUDIT, GUARD_LOG, GUARD_POS
     ap = argparse.ArgumentParser(description="A small agent harness.")
     ap.add_argument("task", nargs="?", default="The tests fail. Make them pass.")
     ap.add_argument("--base-url", help="e.g. http://127.0.0.1:8765 for fake_llm_server.py")
     ap.add_argument("--sandbox", default="none",
                     choices=["none", "unshare", "bwrap", "docker", "seatbelt"])
     ap.add_argument("--hook", help="pre-tool hook program (JSON on stdin, exit 2 = block)")
+    ap.add_argument("--policy", help="JSON file with allow / ask / deny rules, e.g. policy.json")
+    ap.add_argument("--audit", action="store_true", help="log policy decisions, block nothing")
+    ap.add_argument("--guard-log", help="event file written by ebpf/guard -o FILE")
     ap.add_argument("--plugins", help="folder with in-process plugins, e.g. plugins")
     ap.add_argument("--server", action="append", default=[],
                     help="command that starts an MCP server, e.g. 'python3 mcp_server.py'")
@@ -279,7 +348,11 @@ def main():
     WORKSPACE = pathlib.Path("workspace").resolve()
     shutil.rmtree(WORKSPACE, ignore_errors=True)
     shutil.copytree(HERE / "demo_project", WORKSPACE)
-    SANDBOX, HOOK = args.sandbox, args.hook
+    SANDBOX, HOOK, AUDIT, GUARD_LOG = args.sandbox, args.hook, args.audit, args.guard_log
+    if args.policy:
+        POLICY = json.loads(pathlib.Path(args.policy).read_text())
+    if GUARD_LOG and os.path.exists(GUARD_LOG):
+        GUARD_POS = os.path.getsize(GUARD_LOG)     # only events from this run
     if args.plugins:
         load_plugins(args.plugins)
     servers = [connect_mcp_server(command) for command in args.server]
@@ -290,7 +363,8 @@ def main():
     if agents_md.exists():
         system += "\n\nProject instructions (AGENTS.md):\n" + agents_md.read_text()
 
-    print("🧰 tools: %s | sandbox: %s" % (", ".join(TOOLS), SANDBOX))
+    print("🧰 tools: %s | sandbox: %s | policy: %s" % (
+        ", ".join(TOOLS), SANDBOX, (args.policy or "none") + (" (audit only)" if AUDIT else "")))
     metrics = Metrics()
     t0 = time.time()
     with open("transcript.jsonl", "a") as log:                   # O_APPEND
