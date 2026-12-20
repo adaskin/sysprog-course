@@ -12,18 +12,9 @@ class: invert
 
 ## C-focused review of Unix systems, concurrency, and networking
 
-⏱️ 3 × 45 minutes
-
-- 🧠 Virtual memory · processes · synchronization
-- 🌐 TCP / UDP sockets · filesystems · security
-
-```text
-PROCESS  (virtual address space) ──ABI──► KERNEL (mediates resources) ──fd──► SOCKET
-```
-
 ---
 
-# 🗺️ How to Use the 3 × 45 Minutes
+# 🗺️ Review Plan 3 × 45 Minutes
 
 | Session | 0–15 min | 15–35 min | 35–45 min |
 | --- | --- | --- | --- |
@@ -31,8 +22,6 @@ PROCESS  (virtual address space) ──ABI──► KERNEL (mediates resources) 
 | 2️⃣ Concurrency | Allocator, IPC, threads | Mutex / CV / semaphore | Deadlock, signals |
 | 3️⃣ Network | TCP/UDP API, framing | Concurrent servers | FS, security, trends |
 
-- 🎯 All C. Most time goes to **synchronization** and **sockets**.
-- 🙈 On check slides: predict first, then uncover the answers.
 
 ---
 
